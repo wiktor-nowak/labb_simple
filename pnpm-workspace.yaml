@@ -1,6 +1,5 @@
+# Skrypty budujące zależności są wyłączone: sharp (0.34+) i unrs-resolver
+# instalują gotowe binarki (@img/sharp-*, napi), więc kompilacja nie jest potrzebna.
 allowBuilds:
-  sharp: set this to true or false
-  unrs-resolver: set this to true or false
-ignoredBuiltDependencies:
-  - sharp
-  - unrs-resolver
+  sharp: false
+  unrs-resolver: false
