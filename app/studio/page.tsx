@@ -16,7 +16,10 @@ export const metadata: Metadata = {
 const SPEC_ROWS = [
   { label: "Pełna powierzchnia wynajmowanego studia", value: "~125 m²" },
   { label: "Światło dzienne", value: "Duże okna (skierowane na południe)" },
-  { label: "Zaciemnienie studia", value: "Pełen blackout z wykorzystaniem profesjonalnych zasłon" },
+  {
+    label: "Zaciemnienie studia",
+    value: "Pełen blackout z wykorzystaniem profesjonalnych zasłon",
+  },
   { label: "Oświetlenie studyjne", value: "Pakiet oświetlenia ciągłego" },
   { label: "Podłoga", value: "Beton pokryty farbą kompozytową" },
 ];
@@ -37,7 +40,7 @@ export default function StudioPage() {
       <Header />
 
       <main className="mx-auto max-w-[1600px] px-6 py-16 tablet:px-10 tablet:py-20">
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-faint">
+        <p className="font-mono text-xs tracking-[0.3em] text-faint uppercase">
           Studio
         </p>
         <h1 className="mt-3 max-w-2xl font-sans text-4xl leading-[1.05] tracking-[-0.01em] text-paper tablet:text-5xl">
@@ -50,7 +53,7 @@ export default function StudioPage() {
 
         <SpecTable rows={SPEC_ROWS} className="mt-10" />
 
-        <p className="mt-16 font-mono text-xs uppercase tracking-[0.2em] text-faint">
+        <p className="mt-16 font-mono text-xs tracking-[0.2em] text-faint uppercase">
           Plan studia
         </p>
         <div className="mt-6 grid grid-cols-1 gap-8 desktop:grid-cols-[1fr_320px]">
@@ -62,14 +65,13 @@ export default function StudioPage() {
           <p className="text-base leading-relaxed text-paper">
             W cenie wynajmu studia dostajesz podstawowy pakiet oświetlenia.
             Meble i rekwizyty także są na miejscu.
-            <br/>
-            Wszystko, co znajdziesz po
-            przejściu w link, możesz wykorzystać podczas sesji, bez dodatkowych
-            opłat.
+            <br />
+            Wszystko, co znajdziesz po przejściu w link, możesz wykorzystać
+            podczas sesji, bez dodatkowych opłat.
           </p>
           <Link
             href="/sprzet"
-            className="inline-flex shrink-0 items-center rounded-[7px] border border-line-strong px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-paper transition-colors hover:bg-white/5"
+            className="inline-flex shrink-0 items-center rounded-[7px] border border-line-strong px-6 py-3 font-mono text-xs font-bold tracking-[0.2em] text-paper uppercase transition-colors hover:bg-white/5"
           >
             Sprawdź dostępny sprzęt
           </Link>

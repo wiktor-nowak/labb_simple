@@ -25,7 +25,7 @@ export default function KontaktPage() {
       <Header />
 
       <main className="mx-auto max-w-[1600px] px-6 py-16 tablet:px-10 tablet:py-20">
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-faint">
+        <p className="font-mono text-xs tracking-[0.3em] text-faint uppercase">
           Kontakt
         </p>
         <h1 className="mt-3 max-w-2xl font-sans text-4xl leading-[1.05] tracking-[-0.01em] text-paper tablet:text-5xl">
@@ -43,13 +43,16 @@ export default function KontaktPage() {
                 { label: "Telefon", value: STUDIO_PHONE },
                 { label: "E-mail", value: CONTACT_EMAIL },
                 { label: "Godziny otwarcia", value: "zgodnie z rezerwacją" },
-                { label: "Godziny kontaktu", value: "10:00 – 18:00, w weekendy do 24h" },
+                {
+                  label: "Godziny kontaktu",
+                  value: "10:00 – 18:00, w weekendy do 24h",
+                },
               ]}
               showEdges={false}
             />
 
             <div className="flex items-center justify-center gap-2 py-1">
-              <span className="font-mono text-xs uppercase tracking-[0.2em] text-faint mr-2">
+              <span className="mr-2 font-mono text-xs tracking-[0.2em] text-faint uppercase">
                 Wynajem powered by
               </span>
               <Image

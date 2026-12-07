@@ -15,7 +15,9 @@ export default function SpecTable({
   showEdges = true,
 }: SpecTableProps) {
   return (
-    <div className={`${showEdges ? "border-t border-line" : ""} ${className ?? ""}`}>
+    <div
+      className={`${showEdges ? "border-t border-line" : ""} ${className ?? ""}`}
+    >
       {rows.map((row, index) => (
         <div
           key={row.label}
@@ -23,7 +25,7 @@ export default function SpecTable({
             showEdges || index < rows.length - 1 ? "border-b border-line" : ""
           }`}
         >
-          <span className="font-mono text-xs uppercase tracking-[0.2em] text-faint">
+          <span className="font-mono text-xs tracking-[0.2em] text-faint uppercase">
             {row.label}
           </span>
           <span className="font-sans text-paper tablet:text-right">

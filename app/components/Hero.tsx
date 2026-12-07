@@ -22,13 +22,7 @@ import { CONTACT_EMAIL, WHATSAPP_HREF } from "../lib/contact";
 const AUTOPLAY_MS = 5000;
 
 /* Placeholder "photo" tones — used only if no ImageKit images are available. */
-const FALLBACK_COLORS = [
-  "#6B5B63",
-  "#4B5A50",
-  "#3A4750",
-  "#5C4A3F",
-  "#2B2B2E",
-];
+const FALLBACK_COLORS = ["#6B5B63", "#4B5A50", "#3A4750", "#5C4A3F", "#2B2B2E"];
 
 type Slide = { id: string; url?: string; color?: string };
 
@@ -132,7 +126,7 @@ export default function Hero({
           <div
             key={slide.id}
             aria-hidden={index !== active}
-            className="absolute inset-0 transition-opacity duration-900ms ease-in-out"
+            className="duration-900ms absolute inset-0 transition-opacity ease-in-out"
             style={{ opacity: index === active ? 1 : 0 }}
           >
             <div
@@ -178,10 +172,12 @@ export default function Hero({
               className="top-0 h-32 w-32 tablet:h-48 tablet:w-48"
             />
 
-            <h1 className="flex flex-col items-center font-sans text-2xl leading-[1.1] tracking-[-0.01em] text-paper tablet:text-3xl desktop:text-4xl text-center tablet:pb-1 desktop:pb-4">
-              <span className="text-4xl tablet:text-5xl desktop:text-6xl font-mono text-signal">LABB</span>
+            <h1 className="flex flex-col items-center text-center font-sans text-2xl leading-[1.1] tracking-[-0.01em] text-paper tablet:pb-1 tablet:text-3xl desktop:pb-4 desktop:text-4xl">
+              <span className="font-mono text-4xl text-signal tablet:text-5xl desktop:text-6xl">
+                LABB
+              </span>
               studio
-            <br/>
+              <br />
               fotograficzne + filmowe
               <br />
               Bielsko-Biała
@@ -191,7 +187,7 @@ export default function Hero({
               <button
                 type="button"
                 onClick={() => setPricingOpen(true)}
-                className="inline-flex w-1/2 items-center justify-center rounded-[7px] bg-signal px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-signal-ink transition-opacity hover:opacity-90 cursor-pointer"
+                className="inline-flex w-1/2 cursor-pointer items-center justify-center rounded-[7px] bg-signal px-5 py-2.5 font-mono text-xs font-bold tracking-[0.2em] text-signal-ink uppercase transition-opacity hover:opacity-90"
               >
                 Sprawdź ceny
               </button>
@@ -245,7 +241,7 @@ export default function Hero({
       <div
         aria-live="polite"
         className={`pointer-events-none fixed bottom-6 left-6 z-50 transition-all duration-300 ${
-          emailCopied ? "opacity-100 translate-y-0" : "translate-y-2 opacity-0"
+          emailCopied ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
         }`}
       >
         <div className="rounded-[7px] border border-line-strong bg-surface px-4 py-3 font-sans text-sm text-paper">
@@ -258,7 +254,7 @@ export default function Hero({
         type="button"
         onClick={() => goDelta(-1)}
         aria-label="Poprzednie zdjęcie"
-        className="absolute left-4 top-1/2 z-10 hidden h-11 w-11 cursor-pointer -translate-y-1/2 items-center justify-center rounded-[7px] border border-line-strong text-paper transition-colors hover:bg-white/5 tablet:left-6 tablet:flex"
+        className="absolute top-1/2 left-4 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[7px] border border-line-strong text-paper transition-colors hover:bg-white/5 tablet:left-6 tablet:flex"
       >
         <svg
           viewBox="0 0 24 24"
@@ -267,14 +263,18 @@ export default function Hero({
           stroke="currentColor"
           strokeWidth="1.5"
         >
-          <path d="M15 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M15 6l-6 6 6 6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </button>
       <button
         type="button"
         onClick={() => goDelta(1)}
         aria-label="Następne zdjęcie"
-        className="absolute right-4 top-1/2 z-10 hidden h-11 w-11 cursor-pointer -translate-y-1/2 items-center justify-center rounded-[7px] border border-line-strong text-paper transition-colors hover:bg-white/5 tablet:right-6 tablet:flex"
+        className="absolute top-1/2 right-4 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[7px] border border-line-strong text-paper transition-colors hover:bg-white/5 tablet:right-6 tablet:flex"
       >
         <svg
           viewBox="0 0 24 24"

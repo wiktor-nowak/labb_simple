@@ -60,7 +60,7 @@ export default function PricingDialog({ open, onClose }: PricingDialogProps) {
           type="button"
           onClick={onClose}
           aria-label="Zamknij"
-          className="absolute right-4 top-4 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[7px] border border-line-strong text-paper transition-colors hover:bg-white/5 tablet:right-6 tablet:top-6"
+          className="absolute top-4 right-4 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[7px] border border-line-strong text-paper transition-colors hover:bg-white/5 tablet:top-6 tablet:right-6"
         >
           <svg
             viewBox="0 0 24 24"
@@ -73,7 +73,7 @@ export default function PricingDialog({ open, onClose }: PricingDialogProps) {
           </svg>
         </button>
 
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-faint">
+        <p className="font-mono text-xs tracking-[0.3em] text-faint uppercase">
           Cennik
         </p>
         <h2
@@ -86,12 +86,10 @@ export default function PricingDialog({ open, onClose }: PricingDialogProps) {
         <div className="mt-10 grid flex-1 grid-cols-1 gap-10 tablet:grid-cols-2 tablet:gap-14">
           <div>
             <div className="flex items-center justify-between">
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-faint">
+              <p className="font-mono text-xs tracking-[0.2em] text-faint uppercase">
                 Stawki godzinowe
               </p>
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-faint">
-                
-              </p>
+              <p className="font-mono text-xs tracking-[0.2em] text-faint uppercase"></p>
             </div>
             <div className="mt-4 border-t border-line">
               {HOURLY_RATES.map((rate) => (
@@ -105,25 +103,21 @@ export default function PricingDialog({ open, onClose }: PricingDialogProps) {
               ))}
             </div>
             <div className="mt-6 flex items-center justify-between">
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-faint">
+              <p className="font-mono text-xs tracking-[0.2em] text-faint uppercase">
                 Opłaty dodatkowe
               </p>
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-faint">
-                
-              </p>
+              <p className="font-mono text-xs tracking-[0.2em] text-faint uppercase"></p>
             </div>
             <div className="mt-4 border-t border-line">
               <div className="flex items-center justify-between border-b border-line py-3">
-                <span className="font-sans text-paper">
-                  1 m zużytego tła
-                </span>
+                <span className="font-sans text-paper">1 m zużytego tła</span>
                 <span className="font-mono text-paper">40 zł</span>
               </div>
             </div>
           </div>
 
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-faint">
+            <p className="font-mono text-xs tracking-[0.2em] text-faint uppercase">
               Oświetlenie w cenie wynajmu
             </p>
             <div className="mt-4 border-t border-line">
@@ -141,12 +135,12 @@ export default function PricingDialog({ open, onClose }: PricingDialogProps) {
               ))}
             </div>
 
-            <p className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-faint">
+            <p className="mt-6 font-mono text-xs tracking-[0.2em] text-faint uppercase">
               Warunki rezerwacji
             </p>
             <p className="mt-4 text-sm leading-relaxed text-muted">
               Minimalna rezerwacja: 1 h.
-              <br/>
+              <br />
               Bezpłatne odwołanie: do 48 h przed terminem.
             </p>
 
@@ -155,7 +149,7 @@ export default function PricingDialog({ open, onClose }: PricingDialogProps) {
               <Link
                 href="/sprzet"
                 onClick={onClose}
-                className="inline-flex items-center rounded-[7px] border border-line-strong px-6 py-3 text-center font-mono text-xs font-bold uppercase leading-relaxed tracking-[0.2em] text-paper transition-colors hover:bg-white/5"
+                className="inline-flex items-center rounded-[7px] border border-line-strong px-6 py-3 text-center font-mono text-xs leading-relaxed font-bold tracking-[0.2em] text-paper uppercase transition-colors hover:bg-white/5"
               >
                 Sprawdź sprzęt
                 <br />
@@ -168,7 +162,7 @@ export default function PricingDialog({ open, onClose }: PricingDialogProps) {
         <div className="mt-10 flex flex-wrap gap-4">
           <button
             type="button"
-            className="inline-flex items-center rounded-[7px] bg-signal px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-signal-ink transition-opacity hover:opacity-90 cursor-pointer"
+            className="inline-flex cursor-pointer items-center rounded-[7px] bg-signal px-6 py-3 font-mono text-xs font-bold tracking-[0.2em] text-signal-ink uppercase transition-opacity hover:opacity-90"
             onClick={() => {
               window.location.href = "/wynajem";
             }}
@@ -177,7 +171,7 @@ export default function PricingDialog({ open, onClose }: PricingDialogProps) {
           </button>
           <button
             type="button"
-            className="inline-flex items-center rounded-[7px] border border-line-strong px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-paper transition-colors hover:bg-white/5 cursor-pointer"
+            className="inline-flex cursor-pointer items-center rounded-[7px] border border-line-strong px-6 py-3 font-mono text-xs font-bold tracking-[0.2em] text-paper uppercase transition-colors hover:bg-white/5"
             onClick={() => {
               window.location.href = FULL_EQUIPMENT_LIST_URL;
             }}
@@ -187,6 +181,6 @@ export default function PricingDialog({ open, onClose }: PricingDialogProps) {
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

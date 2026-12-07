@@ -66,7 +66,7 @@ export default function Footer() {
             <Link
               key={link.href}
               href={link.href}
-              className="font-mono text-xs uppercase tracking-[0.2em] text-muted transition-colors hover:text-paper"
+              className="font-mono text-xs tracking-[0.2em] text-muted uppercase transition-colors hover:text-paper"
             >
               {link.label}
             </Link>

@@ -14,7 +14,9 @@ export default function TechnicalDrawings() {
   const [previewOpen, setPreviewOpen] = useState(false);
 
   const goDelta = (delta: number) => {
-    setIndex((current) => (current + delta + DRAWINGS.length) % DRAWINGS.length);
+    setIndex(
+      (current) => (current + delta + DRAWINGS.length) % DRAWINGS.length,
+    );
   };
 
   useEffect(() => {
@@ -35,12 +37,12 @@ export default function TechnicalDrawings() {
   }, [previewOpen]);
 
   return (
-    <div className="relative flex aspect-4/3 items-center justify-center rounded-2xl border border-line bg-white tablet:aspect-video overflow-hidden">
+    <div className="relative flex aspect-4/3 items-center justify-center overflow-hidden rounded-2xl border border-line bg-white tablet:aspect-video">
       <button
         type="button"
         onClick={() => goDelta(-1)}
         aria-label="Poprzedni rysunek"
-        className="absolute left-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[7px] border border-line text-ink transition-colors hover:bg-ink/5"
+        className="absolute top-1/2 left-3 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[7px] border border-line text-ink transition-colors hover:bg-ink/5"
       >
         <svg
           viewBox="0 0 24 24"
@@ -49,7 +51,11 @@ export default function TechnicalDrawings() {
           stroke="currentColor"
           strokeWidth="1.5"
         >
-          <path d="M15 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M15 6l-6 6 6 6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </button>
 
@@ -84,7 +90,7 @@ export default function TechnicalDrawings() {
       </button>
 
       <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 text-center">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-ink/50">
+        <p className="font-mono text-xs tracking-[0.2em] text-ink/50 uppercase">
           Rysunek techniczny {index + 1} / {DRAWINGS.length}
         </p>
       </div>
@@ -93,7 +99,7 @@ export default function TechnicalDrawings() {
         type="button"
         onClick={() => goDelta(1)}
         aria-label="Następny rysunek"
-        className="absolute right-3 top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[7px] border border-line text-ink transition-colors hover:bg-ink/5"
+        className="absolute top-1/2 right-3 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[7px] border border-line text-ink transition-colors hover:bg-ink/5"
       >
         <svg
           viewBox="0 0 24 24"
@@ -116,7 +122,7 @@ export default function TechnicalDrawings() {
               type="button"
               onClick={() => setPreviewOpen(false)}
               aria-label="Zamknij"
-              className="absolute right-4 top-4 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[7px] border border-line-strong text-paper transition-colors hover:bg-white/5 tablet:right-6 tablet:top-6"
+              className="absolute top-4 right-4 inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-[7px] border border-line-strong text-paper transition-colors hover:bg-white/5 tablet:top-6 tablet:right-6"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -142,7 +148,7 @@ export default function TechnicalDrawings() {
               />
             </div>
           </div>,
-          document.body
+          document.body,
         )}
     </div>
   );

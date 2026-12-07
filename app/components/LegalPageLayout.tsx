@@ -22,7 +22,7 @@ export default function LegalPageLayout({
       <Header />
 
       <main className="mx-auto max-w-[65ch] px-6 py-16 tablet:px-10 tablet:py-20">
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-faint">
+        <p className="font-mono text-xs tracking-[0.3em] text-faint uppercase">
           {eyebrow}
         </p>
         <h1 className="mt-3 font-sans text-4xl leading-[1.05] tracking-[-0.01em] text-paper tablet:text-5xl">

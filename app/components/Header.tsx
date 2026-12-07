@@ -25,7 +25,7 @@ export default function Header() {
           onClick={() => setMenuOpen(false)}
         >
           <BrandMark size="medium" pixels={144} className="h-12 w-12" />
-          <span className="font-mono text-md font-bold uppercase tracking-[0.25em] text-paper">
+          <span className="text-md font-mono font-bold tracking-[0.25em] text-paper uppercase">
             Labb
           </span>
         </Link>
@@ -37,7 +37,7 @@ export default function Header() {
                 key={link.href}
                 type="button"
                 onClick={() => setPricingOpen(true)}
-                className="cursor-pointer font-mono text-xs uppercase tracking-[0.2em] text-muted transition-colors hover:text-paper"
+                className="cursor-pointer font-mono text-xs tracking-[0.2em] text-muted uppercase transition-colors hover:text-paper"
               >
                 {link.label}
               </button>
@@ -45,25 +45,25 @@ export default function Header() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="font-mono text-xs uppercase tracking-[0.2em] text-muted transition-colors hover:text-paper"
+                className="font-mono text-xs tracking-[0.2em] text-muted uppercase transition-colors hover:text-paper"
               >
                 {link.label}
               </Link>
-            )
+            ),
           )}
         </nav>
 
         <div className="flex items-center gap-3 tablet:gap-5">
           <Link
             href="/jak-dotrzec"
-            className="hidden items-center rounded-[7px] border border-line-strong px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-paper transition-colors hover:bg-white/5 tablet:inline-flex"
+            className="hidden items-center rounded-[7px] border border-line-strong px-5 py-2.5 font-mono text-xs font-bold tracking-[0.2em] text-paper uppercase transition-colors hover:bg-white/5 tablet:inline-flex"
           >
             Jak do nas dotrzeć
           </Link>
 
           <button
             type="button"
-            className="hidden cursor-pointer items-center font-mono text-xs uppercase tracking-[0.2em] tablet:inline-flex"
+            className="hidden cursor-pointer items-center font-mono text-xs tracking-[0.2em] uppercase tablet:inline-flex"
             aria-label="Przełącz język na angielski"
           >
             <span className="text-paper">PL</span>
@@ -73,7 +73,7 @@ export default function Header() {
 
           <Link
             href="/wynajem"
-            className="inline-flex items-center rounded-[7px] bg-signal px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.2em] text-signal-ink transition-opacity hover:opacity-90"
+            className="inline-flex items-center rounded-[7px] bg-signal px-5 py-2.5 font-mono text-xs font-bold tracking-[0.2em] text-signal-ink uppercase transition-opacity hover:opacity-90"
           >
             Zarezerwuj
           </Link>
@@ -95,10 +95,7 @@ export default function Header() {
               {menuOpen ? (
                 <path d="M5 5l14 14M19 5L5 19" strokeLinecap="round" />
               ) : (
-                <path
-                  d="M4 6h16M4 12h16M4 18h16"
-                  strokeLinecap="round"
-                />
+                <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
               )}
             </svg>
           </button>
@@ -117,7 +114,7 @@ export default function Header() {
                     setMenuOpen(false);
                     setPricingOpen(true);
                   }}
-                  className="cursor-pointer text-left font-mono text-xs uppercase tracking-[0.2em] text-muted transition-colors hover:text-paper"
+                  className="cursor-pointer text-left font-mono text-xs tracking-[0.2em] text-muted uppercase transition-colors hover:text-paper"
                 >
                   {link.label}
                 </button>
@@ -126,20 +123,20 @@ export default function Header() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className="font-mono text-xs uppercase tracking-[0.2em] text-muted transition-colors hover:text-paper"
+                  className="font-mono text-xs tracking-[0.2em] text-muted uppercase transition-colors hover:text-paper"
                 >
                   {link.label}
                 </Link>
-              )
+              ),
             )}
             <Link
               href="/jak-dotrzec"
               onClick={() => setMenuOpen(false)}
-              className="font-mono text-xs uppercase tracking-[0.2em] text-muted transition-colors hover:text-paper"
+              className="font-mono text-xs tracking-[0.2em] text-muted uppercase transition-colors hover:text-paper"
             >
               Jak do nas dotrzeć
             </Link>
-            <div className="flex items-center gap-1.5 pt-2 font-mono text-xs uppercase tracking-[0.2em]">
+            <div className="flex items-center gap-1.5 pt-2 font-mono text-xs tracking-[0.2em] uppercase">
               <span className="text-paper">PL</span>
               <span className="text-line-strong">/</span>
               <span className="text-faint">EN</span>

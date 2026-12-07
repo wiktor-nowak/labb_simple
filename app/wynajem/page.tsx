@@ -17,14 +17,15 @@ export default function WynajemPage() {
       <Header />
 
       <main className="mx-auto max-w-[1600px] px-6 py-16 tablet:px-10 tablet:py-20">
-        <p className="font-mono text-xs uppercase tracking-[0.3em] text-faint">
+        <p className="font-mono text-xs tracking-[0.3em] text-faint uppercase">
           Wynajem
         </p>
         <h1 className="mt-3 max-w-full font-sans text-3xl leading-[1.05] tracking-[-0.01em] text-paper tablet:text-5xl">
           Napisz, co chcesz zrealizować
         </h1>
         <p className="mt-4 text-base leading-relaxed text-muted">
-          U nas wynajmiesz przestrzeń, dobierzesz sprzęt odpowiedni do Twoich potrzeb, a nawet zlecisz naszemu zespołowi realizację wideo.
+          U nas wynajmiesz przestrzeń, dobierzesz sprzęt odpowiedni do Twoich
+          potrzeb, a nawet zlecisz naszemu zespołowi realizację wideo.
           <br />
           Napisz — odpowiadamy w ciągu 24 godzin.
         </p>

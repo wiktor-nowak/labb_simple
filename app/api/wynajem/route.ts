@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   if (!imie || !email || !telefon || !isValidPhone(telefon)) {
     return NextResponse.json(
       { error: "Brak wymaganych danych." },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     console.error("GMAIL_USER / GMAIL_APP_PASSWORD nie są ustawione w .env");
     return NextResponse.json(
       { error: "Wysyłka e-mail nie jest skonfigurowana." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 
@@ -78,7 +78,7 @@ export async function POST(request: Request) {
     console.error("Błąd wysyłki e-maila zapytania o wynajem:", error);
     return NextResponse.json(
       { error: "Nie udało się wysłać zapytania." },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

@@ -19,14 +19,14 @@ export default function StudioActions({
       <div className="mt-16 flex flex-wrap gap-4">
         <Link
           href="/wynajem"
-          className="inline-flex items-center rounded-[7px] bg-signal px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-signal-ink transition-opacity hover:opacity-90"
+          className="inline-flex items-center rounded-[7px] bg-signal px-6 py-3 font-mono text-xs font-bold tracking-[0.2em] text-signal-ink uppercase transition-opacity hover:opacity-90"
         >
           Zarezerwuj
         </Link>
         <button
           type="button"
           onClick={() => setPricingOpen(true)}
-          className="inline-flex cursor-pointer items-center rounded-[7px] bg-signal px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-signal-ink transition-opacity hover:opacity-90"
+          className="inline-flex cursor-pointer items-center rounded-[7px] bg-signal px-6 py-3 font-mono text-xs font-bold tracking-[0.2em] text-signal-ink uppercase transition-opacity hover:opacity-90"
         >
           Cennik
         </button>
@@ -35,7 +35,7 @@ export default function StudioActions({
             href={FULL_EQUIPMENT_LIST_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center rounded-[7px] border border-line-strong px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-paper transition-colors hover:bg-white/5"
+            className="inline-flex items-center rounded-[7px] border border-line-strong px-6 py-3 font-mono text-xs font-bold tracking-[0.2em] text-paper uppercase transition-colors hover:bg-white/5"
           >
             Zobacz pełną listę sprzętu
           </a>

@@ -88,7 +88,7 @@ export default function RootLayout({
       lang="pl"
       className={`${magion.variable} ${sinter.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-ink text-paper">
+      <body className="flex min-h-full flex-col bg-ink text-paper">
         {children}
         <RouteVideoPreloader />
         <script

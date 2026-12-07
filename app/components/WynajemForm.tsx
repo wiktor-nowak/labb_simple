@@ -164,7 +164,7 @@ export default function WynajemForm() {
             <span
               id="zgodaTelefon-tooltip"
               role="tooltip"
-              className="pointer-events-none invisible absolute bottom-full left-1/2 z-10 mb-2 w-64 -translate-x-1/2 rounded-[7px] border border-line-strong bg-surface px-3 py-2 text-xs leading-relaxed text-muted opacity-0 transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+              className="pointer-events-none invisible absolute bottom-full left-1/2 z-10 mb-2 w-64 -translate-x-1/2 rounded-[7px] border border-line-strong bg-surface px-3 py-2 text-xs leading-relaxed text-muted opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
             >
               {PHONE_TOOLTIP}
             </span>
@@ -192,12 +192,16 @@ export default function WynajemForm() {
           <svg
             aria-hidden
             viewBox="0 0 24 24"
-            className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-faint"
+            className="pointer-events-none absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 text-faint"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.5"
           >
-            <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M6 9l6 6 6-6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </div>
       </div>
@@ -253,7 +257,7 @@ export default function WynajemForm() {
       <button
         type="submit"
         disabled={status === "sending"}
-        className="mt-2 inline-flex cursor-pointer self-start items-center justify-center rounded-[7px] bg-signal px-4 py-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-signal-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-2 inline-flex cursor-pointer items-center justify-center self-start rounded-[7px] bg-signal px-4 py-3 font-mono text-xs font-bold tracking-[0.2em] text-signal-ink uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {status === "sending" ? "Wysyłanie…" : "Wyślij zapytanie"}
       </button>

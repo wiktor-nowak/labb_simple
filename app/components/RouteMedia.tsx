@@ -67,7 +67,7 @@ export default function RouteMedia() {
               type="button"
               aria-pressed={id === activeTab}
               onClick={() => selectTab(id)}
-              className="relative cursor-pointer rounded-sm px-4 py-2 text-center font-magion text-sm uppercase tracking-[0.2em] text-paper"
+              className="font-magion relative cursor-pointer rounded-sm px-4 py-2 text-center text-sm tracking-[0.2em] text-paper uppercase"
             >
               {label}
             </button>

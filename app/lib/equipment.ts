@@ -113,8 +113,7 @@ export const INCLUDED_EQUIPMENT: EquipmentItem[] = [
     listName: "C-stand",
     type: "Statyw studyjny",
     quantity: 2,
-    description:
-      "Stabilny statyw do cięższych lamp i dużych modyfikatorów.",
+    description: "Stabilny statyw do cięższych lamp i dużych modyfikatorów.",
     parameters: [
       { label: "Waga", value: "7,2 kg" },
       { label: "Udźwig", value: "10 kg" },

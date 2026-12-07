@@ -45,7 +45,11 @@ export function MailIcon({ className }: IconProps) {
     >
       {/* Stroke and size match the Instagram/WhatsApp outlines next to it. */}
       <rect x="1.6" y="4.1" width="20.8" height="15.8" rx="3" />
-      <path d="M2.6 6.4 12 13l9.4-6.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M2.6 6.4 12 13l9.4-6.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

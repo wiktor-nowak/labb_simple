@@ -255,11 +255,11 @@ export default function EquipmentCarousel({
         {slides.map(({ item }, slideIndex) => (
           <div
             key={item.cutoutFile}
-            className={`[grid-area:1/1] transition-[opacity,visibility] duration-300 motion-reduce:transition-none ${
+            className={`transition-[opacity,visibility] duration-300 [grid-area:1/1] motion-reduce:transition-none ${
               slideIndex === index ? "opacity-100" : "invisible opacity-0"
             }`}
           >
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-faint">
+            <p className="font-mono text-xs tracking-[0.2em] text-faint uppercase">
               {pad(slideIndex + 1)} / {pad(count)} — {item.type}
             </p>
             <h2 className="mt-3 font-sans text-3xl leading-tight text-paper tablet:text-4xl">

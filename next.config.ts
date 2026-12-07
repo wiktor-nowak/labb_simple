@@ -6,10 +6,8 @@ const nextConfig: NextConfig = {
     "/**/*": ["node_modules/@swc/helpers/**"],
   },
   images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "ik.imagekit.io" },
-    ],
-  }
+    remotePatterns: [{ protocol: "https", hostname: "ik.imagekit.io" }],
+  },
 };
 
 export default nextConfig;

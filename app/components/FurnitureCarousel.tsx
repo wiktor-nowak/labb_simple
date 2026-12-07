@@ -71,7 +71,7 @@ export default function FurnitureCarousel({
         <ul
           ref={trackRef}
           onScroll={updateArrows}
-          className="flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory [scrollbar-width:none] gap-4 overflow-x-auto overscroll-x-contain [&::-webkit-scrollbar]:hidden"
         >
           {photos.map((url, index) => (
             <li

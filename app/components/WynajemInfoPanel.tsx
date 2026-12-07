@@ -24,18 +24,19 @@ export default function WynajemInfoPanel() {
           alt="LABB Studio"
           width={256}
           height={256}
-          className={'object-contain top-0 h-80 w-80'}
+          className={"top-0 h-80 w-80 object-contain"}
         />
       </div>
 
       <div>
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-faint">
+        <p className="font-mono text-xs tracking-[0.2em] text-faint uppercase">
           Godziny otwarcia
         </p>
         <p className="mt-2 font-sans text-paper">
-          Udostępniamy studio zgodnie z terminem i godziną rezerwacji, także w weekendy.
+          Udostępniamy studio zgodnie z terminem i godziną rezerwacji, także w
+          weekendy.
         </p>
-        <p className="mt-4 font-mono text-xs uppercase tracking-[0.2em] text-faint">
+        <p className="mt-4 font-mono text-xs tracking-[0.2em] text-faint uppercase">
           Godziny kontaktu
         </p>
         <p className="mt-2 font-sans text-paper">
@@ -47,7 +48,7 @@ export default function WynajemInfoPanel() {
         <button
           type="button"
           onClick={() => setPricingOpen(true)}
-          className="inline-flex cursor-pointer items-center rounded-[7px] bg-signal px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.2em] text-signal-ink transition-opacity hover:opacity-90"
+          className="inline-flex cursor-pointer items-center rounded-[7px] bg-signal px-6 py-3 font-mono text-xs font-bold tracking-[0.2em] text-signal-ink uppercase transition-opacity hover:opacity-90"
         >
           Cennik
         </button>
