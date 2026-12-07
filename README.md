@@ -26,6 +26,10 @@ pnpm dev               # http://localhost:3000
 | `pnpm start` | uruchamia zbudowaną aplikację |
 | `pnpm lint` | ESLint (`eslint-config-next`) |
 | `pnpm typecheck` | `tsc --noEmit` |
+| `pnpm format` / `pnpm format:check` | Prettier (z sortowaniem klas Tailwinda) |
+| `pnpm test` / `pnpm test:watch` | Vitest (testy obok kodu: `*.test.ts`, `*.test.tsx`) |
+
+CI (GitHub Actions) na każdym PR i pushu do `main` uruchamia: format:check, lint, typecheck, test i build.
 
 ## Zmienne środowiskowe
 

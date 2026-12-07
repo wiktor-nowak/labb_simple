@@ -1,8 +1,19 @@
-# Backlog startera
+# Backlog
 
-Propozycje z wdrożenia startera (zob. [ADR 0001](adr/0001-wdrozenie-startera.md)) odłożone na później. Kolejność wg stosunku zysku do wysiłku.
+## Do zrobienia
 
-- [ ] **Porządek w `pnpm-workspace.yaml`** [szybkie]: w `allowBuilds` zostały placeholdery „set this to true or false” dla `sharp` i `unrs-resolver`. Ustawić `false`, zgodnie z `ignoredBuiltDependencies`, albo `true` dla `sharp`, jeśli optymalizacja obrazów Next ma go używać.
-- [ ] **CI w GitHub Actions** [szybkie]: na PR i push do `main` uruchamiać `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck` i `pnpm build`. Repo: `origin` na GitHubie.
-- [ ] **Prettier + `prettier-plugin-tailwindcss`** [średnie]: jeden styl i posortowane klasy Tailwinda. Dodać `eslint-config-prettier`. Przeformatowanie całego repo zrobić osobnym commitem. Potem w `.claude/project.json` ustawić format: `pnpm exec prettier --write {file}` (też dla `json`, `css`, `md`).
-- [ ] **Vitest** [średnie]: testy dla `app/lib/*` (sprzęt, wynajem, routeVideo) i walidacji w `app/api/wynajem/route.ts`. Potem w `.claude/project.json` ustawić `test.all: pnpm exec vitest run`, `test.changed: pnpm exec vitest run --changed` i `test.mode: changed`.
+- [ ] **Kalendarz rezerwacji z Google Calendar**: pełny plan, decyzje i kryteria testów w [backlog/kalendarz-rezerwacji.md](backlog/kalendarz-rezerwacji.md). Etapy 0 → A → B → C.
+
+## Zrobione
+
+Propozycje z wdrożenia startera ([ADR 0001](adr/0001-wdrozenie-startera.md), [ADR 0002](adr/0002-narzedzia-jakosci.md)):
+
+- [x] Porządek w `pnpm-workspace.yaml` (`allowBuilds: false` dla `sharp` i `unrs-resolver`).
+- [x] Prettier + `prettier-plugin-tailwindcss` + `eslint-config-prettier`, przeformatowane repo.
+- [x] Vitest + Testing Library, testy istniejącej logiki i komponentów.
+- [x] CI w GitHub Actions: format, lint, typecheck, testy, build.
+
+## Pomysły na później
+
+- Testy karuzel (`EquipmentCarousel`, `FurnitureCarousel`) i `Hero`: animacje, gesty i `matchMedia` wymagają większej ilości mocków. Warto, gdy będą zmieniane.
+- 1–3 smoke testy Playwright (strona główna, `/wynajem` z wysyłką formularza na zamockowanym API).
