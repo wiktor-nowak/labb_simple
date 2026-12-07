@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project.
+# LABB Studio: strona www
 
-## Getting Started
+Strona studia foto-wideo do wynajęcia w centrum Bielska-Białej. Next.js (App Router), TypeScript i Tailwind CSS v4, treść po polsku.
 
-First, run the development server:
+Wytyczne projektowe i konwencje kodu są w [`CLAUDE.md`](CLAUDE.md), a słownik pojęć domenowych w [`GLOSSARY.md`](GLOSSARY.md).
+
+## Wymagania
+
+- Node 24 (zob. `.nvmrc`)
+- pnpm 11 (wersja przypięta w `packageManager`, najlepiej przez `corepack enable`)
+
+## Start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+cp .env.example .env   # uzupełnij klucze ImageKit i Gmail
+pnpm dev               # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Komendy
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Komenda | Co robi |
+|---|---|
+| `pnpm dev` | serwer deweloperski |
+| `pnpm build` | build produkcyjny (`output: "standalone"`) |
+| `pnpm start` | uruchamia zbudowaną aplikację |
+| `pnpm lint` | ESLint (`eslint-config-next`) |
+| `pnpm typecheck` | `tsc --noEmit` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Zmienne środowiskowe
 
-## Learn More
+Pełna lista z opisami jest w [`.env.example`](.env.example):
 
-To learn more about Next.js, take a look at the following resources:
+- `IMAGEKIT_PRIVATE_KEY`, `IMAGEKIT_URL_ENDPOINT`: zdjęcia z ImageKit
+- `GMAIL_USER`, `GMAIL_APP_PASSWORD`: wysyłka formularza rezerwacji (`app/api/wynajem`)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Struktura
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `app/`: strony (każdy katalog to trasa: `studio`, `sprzet`, `wynajem`, `kontakt`, `jak-dotrzec`, regulaminy, polityka prywatności)
+- `app/components/`: wspólne komponenty UI
+- `app/lib/`: dane i logika (sprzęt, wynajem, ImageKit, kontakt)
+- `app/api/wynajem/`: endpoint formularza rezerwacji (nodemailer)
+- `public/`: fonty, grafiki i favicony
+- `deploy/nginx.conf`: konfiguracja nginx na VPS
+- `email/`: stopka mailowa (HTML)
+- `docs/adr/`: dziennik decyzji architektonicznych
 
-## Deploy on Vercel
+## Deploy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`deploy.sh` buduje aplikację, składa paczkę standalone, wysyła ją przez `rsync` na VPS i przeładowuje proces przez PM2 (`ecosystem.config.js`). Przed uruchomieniem ustaw `SERVER_USER`, `SERVER_HOST` i `DEPLOY_PATH`. Plik `.env` na serwerze nie jest nadpisywany.

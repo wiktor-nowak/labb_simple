@@ -1,0 +1,79 @@
+{
+    "hooks":  {
+                  "PreToolUse":  [
+                                     {
+                                         "matcher":  "Bash|PowerShell",
+                                         "hooks":  [
+                                                       {
+                                                           "type":  "command",
+                                                           "command":  "powershell.exe",
+                                                           "args":  [
+                                                                        "-NoProfile",
+                                                                        "-NonInteractive",
+                                                                        "-ExecutionPolicy",
+                                                                        "Bypass",
+                                                                        "-File",
+                                                                        "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-commands.ps1"
+                                                                    ]
+                                                       }
+                                                   ]
+                                     },
+                                     {
+                                         "matcher":  "Edit|Write|MultiEdit",
+                                         "hooks":  [
+                                                       {
+                                                           "type":  "command",
+                                                           "command":  "powershell.exe",
+                                                           "args":  [
+                                                                        "-NoProfile",
+                                                                        "-NonInteractive",
+                                                                        "-ExecutionPolicy",
+                                                                        "Bypass",
+                                                                        "-File",
+                                                                        "${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-files.ps1"
+                                                                    ]
+                                                       }
+                                                   ]
+                                     }
+                                 ],
+                  "PostToolUse":  [
+                                      {
+                                          "matcher":  "Edit|Write|MultiEdit",
+                                          "hooks":  [
+                                                        {
+                                                            "type":  "command",
+                                                            "command":  "powershell.exe",
+                                                            "args":  [
+                                                                         "-NoProfile",
+                                                                         "-NonInteractive",
+                                                                         "-ExecutionPolicy",
+                                                                         "Bypass",
+                                                                         "-File",
+                                                                         "${CLAUDE_PROJECT_DIR}/.claude/hooks/format-lint.ps1"
+                                                                     ],
+                                                            "timeout":  60
+                                                        }
+                                                    ]
+                                      }
+                                  ],
+                  "Stop":  [
+                               {
+                                   "hooks":  [
+                                                 {
+                                                     "type":  "command",
+                                                     "command":  "powershell.exe",
+                                                     "args":  [
+                                                                  "-NoProfile",
+                                                                  "-NonInteractive",
+                                                                  "-ExecutionPolicy",
+                                                                  "Bypass",
+                                                                  "-File",
+                                                                  "${CLAUDE_PROJECT_DIR}/.claude/hooks/tests-must-pass.ps1"
+                                                              ],
+                                                     "timeout":  300
+                                                 }
+                                             ]
+                               }
+                           ]
+              }
+}

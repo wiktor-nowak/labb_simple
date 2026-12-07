@@ -1,7 +1,13 @@
 "use client";
 
 import { Image as IKImage } from "@imagekit/next";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import BrandMark from "./BrandMark";
 import PricingDialog from "./PricingDialog";
 import {
@@ -35,20 +41,25 @@ type HeroProps = {
 /* Matches the project's mobile/tablet breakpoint (globals.css --breakpoint-tablet). */
 const MOBILE_QUERY = "(max-width: 719px)";
 
+function subscribeMobile(onChange: () => void) {
+  const mql = window.matchMedia(MOBILE_QUERY);
+  mql.addEventListener("change", onChange);
+  return () => mql.removeEventListener("change", onChange);
+}
+const getMobileSnapshot = () => window.matchMedia(MOBILE_QUERY).matches;
+/* Server render and hydration assume desktop; the client value follows right after. */
+const getMobileServerSnapshot = () => false;
+
 export default function Hero({
   mobileImages = [],
   desktopImages = [],
   urlEndpoint,
 }: HeroProps) {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const mql = window.matchMedia(MOBILE_QUERY);
-    setIsMobile(mql.matches);
-    const handleChange = (event: MediaQueryListEvent) => setIsMobile(event.matches);
-    mql.addEventListener("change", handleChange);
-    return () => mql.removeEventListener("change", handleChange);
-  }, []);
+  const isMobile = useSyncExternalStore(
+    subscribeMobile,
+    getMobileSnapshot,
+    getMobileServerSnapshot,
+  );
 
   const images = isMobile ? mobileImages : desktopImages;
 
@@ -62,9 +73,12 @@ export default function Hero({
 
   const [active, setActive] = useState(0);
 
-  useEffect(() => {
+  /* Switching between the mobile and desktop image sets restarts from the first slide. */
+  const [prevIsMobile, setPrevIsMobile] = useState(isMobile);
+  if (prevIsMobile !== isMobile) {
+    setPrevIsMobile(isMobile);
     setActive(0);
-  }, [isMobile]);
+  }
   const [pricingOpen, setPricingOpen] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);

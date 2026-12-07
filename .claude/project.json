@@ -1,0 +1,13 @@
+{
+  "_opis": "Konfiguracja hooków. Uzupełnia /init-project, /adopt lub /adopt-wp. Puste = hook nic nie robi. {file} = edytowany plik. Komendy uruchamiane przez cmd.exe w katalogu projektu. test.mode: changed | all | off.",
+  "tools": [
+    { "extensions": ["ts", "tsx", "js", "jsx", "mjs", "cjs"], "format": "pnpm exec eslint --fix {file}", "lint": "pnpm exec eslint {file}" },
+    { "extensions": ["py"], "format": "", "lint": "" }
+  ],
+  "test": {
+    "mode": "off",
+    "all": "",
+    "changed": ""
+  },
+  "protectedPaths": []
+}
