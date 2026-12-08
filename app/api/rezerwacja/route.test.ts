@@ -102,6 +102,22 @@ describe("POST /api/rezerwacja", () => {
     });
   });
 
+  it("w mailach daje podpisane linki do zarządzania: studia i klienta", async () => {
+    vi.stubEnv("BOOKING_SECRET", "s".repeat(32));
+    vi.stubEnv("SITE_URL", "https://labbstudio.pl");
+
+    await post(BODY);
+
+    const [studio, client] = sendMail.mock.calls.map((c) => c[0]);
+    expect(studio.html).toMatch(
+      /href="https:\/\/labbstudio\.pl\/rezerwacja\/zarzadzaj\?id=evt1&amp;r=studio&amp;/,
+    );
+    expect(client.html).toMatch(
+      /href="https:\/\/labbstudio\.pl\/rezerwacja\/zarzadzaj\?id=evt1&amp;r=klient&amp;/,
+    );
+    expect(client.text).toContain("/rezerwacja/zarzadzaj?id=evt1&r=klient&");
+  });
+
   it("sprawdza termin na świeżych danych z Google i czyści cache dostępności", async () => {
     await post(BODY);
 

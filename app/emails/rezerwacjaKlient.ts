@@ -18,7 +18,10 @@ import {
 } from "./base";
 import { chosenExtras, linesHtml } from "./rezerwacjaStudio";
 
-export function clientBookingHtml(data: Rezerwacja) {
+export function clientBookingHtml(
+  data: Rezerwacja,
+  manageUrl = MANAGE_BOOKING_URL,
+) {
   const term = formatRange(data.range);
 
   return emailLayout({
@@ -32,7 +35,7 @@ export function clientBookingHtml(data: Rezerwacja) {
       paragraph(
         "Termin jest wstępnie zablokowany i czeka na potwierdzenie. Odezwiemy się wkrótce, zwykle w ciągu 24 godzin.",
       ),
-      button(MANAGE_BOOKING_URL, "Zarządzaj swoją rezerwacją"),
+      button(manageUrl, "Zarządzaj swoją rezerwacją"),
       detailTable([
         {
           label: "Co dostarczamy",

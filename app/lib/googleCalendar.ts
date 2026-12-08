@@ -1,7 +1,6 @@
 /*
  * Thin adapter over the Google Calendar REST API for the Booking Calendar
- * (ADR 0003). Server-only. Changing and deleting events arrive with the
- * approval links.
+ * (ADR 0003). Server-only.
  */
 
 import type { CalendarEvent } from "./availability";
@@ -33,6 +32,22 @@ function eventsUrl(calendarId: string) {
   return new URL(`${API}/calendars/${encodeURIComponent(calendarId)}/events`);
 }
 
+/** One event as read for managing a booking. */
+export type FullEvent = CalendarEvent & {
+  id: string;
+  summary?: string;
+  description?: string;
+  htmlLink?: string;
+  extendedProperties?: { private?: Record<string, string> };
+};
+
+function eventUrl(calendarId: string, id: string) {
+  return `${eventsUrl(calendarId)}/${encodeURIComponent(id)}`;
+}
+
+/** 404 and 410: the event was deleted, or never was. */
+const isGone = (status: number) => status === 404 || status === 410;
+
 type EventsPage = { items?: CalendarEvent[]; nextPageToken?: string };
 
 /**
@@ -57,7 +72,7 @@ export async function listEvents(
     url.searchParams.set("maxResults", "2500");
     url.searchParams.set(
       "fields",
-      "items(status,transparency,start,end),nextPageToken",
+      "items(id,status,transparency,start,end),nextPageToken",
     );
     if (pageToken) url.searchParams.set("pageToken", pageToken);
 
@@ -101,4 +116,59 @@ export async function createEvent(
     htmlLink?: string;
   };
   return { id, htmlLink };
+}
+
+/** One event, or null if it is gone or cancelled. */
+export async function getEvent(id: string): Promise<FullEvent | null> {
+  const { calendarId } = getGoogleCalendarEnv();
+  const response = await fetch(eventUrl(calendarId, id), {
+    headers: await authHeader(),
+    cache: "no-store",
+  });
+  if (isGone(response.status)) return null;
+  if (!response.ok) {
+    throw new GoogleCalendarError(
+      `Google Calendar odpowiedział ${response.status} przy pobieraniu wydarzenia`,
+      response.status,
+    );
+  }
+  const event = (await response.json()) as FullEvent;
+  return event.status === "cancelled" ? null : event;
+}
+
+/** Changes the given fields of an event; returns its id and web link. */
+export async function patchEvent(
+  id: string,
+  changes: object,
+): Promise<{ id: string; htmlLink?: string }> {
+  const { calendarId } = getGoogleCalendarEnv();
+  const response = await fetch(eventUrl(calendarId, id), {
+    method: "PATCH",
+    headers: { ...(await authHeader()), "Content-Type": "application/json" },
+    body: JSON.stringify(changes),
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    throw new GoogleCalendarError(
+      `Google Calendar odpowiedział ${response.status} przy zmianie wydarzenia`,
+      response.status,
+    );
+  }
+  const event = (await response.json()) as { id: string; htmlLink?: string };
+  return { id: event.id, htmlLink: event.htmlLink };
+}
+
+/** Deletes an event; one that is already gone counts as deleted. */
+export async function deleteEvent(id: string): Promise<void> {
+  const { calendarId } = getGoogleCalendarEnv();
+  const response = await fetch(eventUrl(calendarId, id), {
+    method: "DELETE",
+    headers: await authHeader(),
+    cache: "no-store",
+  });
+  if (response.ok || isGone(response.status)) return;
+  throw new GoogleCalendarError(
+    `Google Calendar odpowiedział ${response.status} przy usuwaniu wydarzenia`,
+    response.status,
+  );
 }

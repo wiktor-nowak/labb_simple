@@ -30,6 +30,7 @@ export const BOOKING_RULES = {
 
 /** The part of a Google Calendar event the availability needs. */
 export type CalendarEvent = {
+  id?: string;
   status?: string;
   transparency?: string;
   start: { dateTime?: string; date?: string };

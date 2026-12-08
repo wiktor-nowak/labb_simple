@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { lastBookableDate } from "../../lib/availability";
-import { getBusyTime } from "../../lib/busyTime";
+import { getBookingSecret } from "../../lib/bookingEnv";
+import { verifyLink } from "../../lib/bookingLink";
+import { fetchBusyTime, getBusyTime } from "../../lib/busyTime";
 import { addDays, startOfWeek, warsawDate } from "../../lib/warsawTime";
 
 /** Six weeks, the most one request may ask for. */
@@ -15,9 +17,29 @@ function isDate(value: string | null): value is string {
 }
 
 /**
+ * The booking being moved to another time, if the query carries a valid
+ * manage link (client's or studio's): it mustn't block its own new time.
+ */
+function movingBooking(params: URLSearchParams, now: number) {
+  if (!params.has("sig")) return null;
+  try {
+    const claims = verifyLink(
+      Object.fromEntries(params),
+      getBookingSecret(),
+      now,
+    );
+    return claims?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Busy Time for the days `od`…`do`, as `{ busy: [{ start, end }] }` in ISO.
  * Only times leave the server, never what or whose the events are. Days must
  * lie within the bookable weeks: this week up to the week of the horizon.
+ * With a manage link (id, r, exp, sig) the booking it points to is left
+ * out, read fresh from Google.
  */
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
@@ -40,7 +62,10 @@ export async function GET(request: Request) {
   }
 
   try {
-    const busy = await getBusyTime(from, to);
+    const moving = movingBooking(params, now);
+    const busy = moving
+      ? await fetchBusyTime(from, to, moving)
+      : await getBusyTime(from, to);
     return NextResponse.json({
       busy: busy.map(({ start, end }) => ({
         start: new Date(start).toISOString(),

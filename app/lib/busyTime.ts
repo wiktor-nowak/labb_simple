@@ -18,10 +18,12 @@ export function clearBusyTimeCache() {
 /**
  * Busy Time touching the days `from`…`to` (inclusive, "YYYY-MM-DD"), read
  * straight from Google: for checking a booking just before saving it.
+ * `exclude` leaves out one event, a booking being moved to another time.
  */
 export async function fetchBusyTime(
   from: string,
   to: string,
+  exclude?: string,
 ): Promise<Interval[]> {
   // Events just outside the days still reach into them with their Buffer.
   const buffer = BOOKING_RULES.bufferMinutes * 60_000;
@@ -29,7 +31,9 @@ export async function fetchBusyTime(
     warsawInstant(from, 0) - buffer,
     warsawInstant(addDays(to, 1), 0) + buffer,
   );
-  return toBusyIntervals(events);
+  return toBusyIntervals(
+    exclude ? events.filter((e) => e.id !== exclude) : events,
+  );
 }
 
 /** Like `fetchBusyTime`, but answered from memory for up to a minute. */

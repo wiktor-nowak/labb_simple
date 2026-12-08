@@ -34,8 +34,7 @@ describe("escapeHtml", () => {
 });
 
 const SITE = "https://labbstudio.pl";
-const MAPS =
-  "https://www.google.com/maps/search/?api=1&amp;query=1%20Maja%2024%2C%2043-300%20Bielsko-Bia%C5%82a";
+const MAPS = "https://maps.app.goo.gl/T9YwaCZp82WUMUY27";
 
 describe("wspólny wygląd maili", () => {
   it.each([
@@ -48,6 +47,8 @@ describe("wspólny wygląd maili", () => {
       expect(html).toContain('<html lang="pl"');
       expect(html).toContain(`src="${SITE}/images/LABB_Alpha_Small.png"`);
       expect(html).toContain('width="140"');
+      // Logo wyśrodkowane w poziomie na karcie.
+      expect(html).toMatch(/<img [^>]*LABB_Alpha_Small[^>]*margin:0 auto 24px/);
       expect(html).not.toContain("dotted");
     },
   );
@@ -70,15 +71,12 @@ describe("wspólny wygląd maili", () => {
   it.each([
     ["do studia", studioBookingHtml(DATA)],
     ["do klienta", clientBookingHtml(DATA)],
-  ])(
-    "mail %s ma ikony w stopce jako obrazki PNG ze strony, bez emoji",
-    (_, html) => {
-      for (const icon of ["map", "phone", "mail", "web"]) {
-        expect(html).toContain(`src="${SITE}/images/email/icon-${icon}.png"`);
-      }
-      expect(html).not.toMatch(/📍|📞|✉️|🌐/);
-    },
-  );
+  ])("mail %s ma w stopce ikony jako emotikony, bez obrazków", (_, html) => {
+    for (const icon of ["📍", "📞", "✉️", "🌐"]) {
+      expect(html).toContain(icon);
+    }
+    expect(html).not.toContain("/images/email/icon-");
+  });
 });
 
 describe("formatka maila do studia", () => {

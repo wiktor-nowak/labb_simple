@@ -52,6 +52,14 @@ _Avoid_: Request, draft, tentative booking
 A Booking the studio has confirmed (*zatwierdzona*). Rejecting a Pending Booking deletes it instead.
 _Avoid_: Confirmed reservation, final booking
 
+**Manage Link**:
+A signed link to one Booking's page (*zarządzaj rezerwacją*), sent by email and valid for three months after the Booking's end. The studio's link approves or rejects a Pending Booking, cancels an Approved one and moves either; the client's link cancels the Booking or moves it, until the Change Deadline.
+_Avoid_: Admin link, token, approval link
+
+**Change Deadline**:
+The last day a client may cancel or move their Booking themselves: two calendar days before the Booking's day. A Booking the client moves becomes a Pending Booking again; one the studio moves keeps its status.
+_Avoid_: Cancellation window, cut-off
+
 **Buffer**:
 The hour before and the hour after every event in the Booking Calendar, kept free for setting up and cleaning. Two Bookings may share one Buffer hour.
 _Avoid_: Margin, gap, padding

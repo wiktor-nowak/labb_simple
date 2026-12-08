@@ -6,7 +6,14 @@ vi.mock("./googleAuth", () => ({
   getCalendarAuth: () => ({ getAccessToken }),
 }));
 
-import { GoogleCalendarError, createEvent, listEvents } from "./googleCalendar";
+import {
+  GoogleCalendarError,
+  createEvent,
+  deleteEvent,
+  getEvent,
+  listEvents,
+  patchEvent,
+} from "./googleCalendar";
 
 const FROM = Date.parse("2027-01-11T00:00:00Z");
 const TO = Date.parse("2027-01-18T00:00:00Z");
@@ -63,7 +70,9 @@ describe("listEvents", () => {
     const fields = new URL(
       fetchMock.mock.calls[0][0] as string,
     ).searchParams.get("fields");
-    expect(fields).toBe("items(status,transparency,start,end),nextPageToken");
+    expect(fields).toBe(
+      "items(id,status,transparency,start,end),nextPageToken",
+    );
   });
 
   it("zwraca wydarzenia ze wszystkich stron wyników", async () => {
@@ -141,5 +150,87 @@ describe("createEvent", () => {
 
     expect(error).toBeInstanceOf(GoogleCalendarError);
     expect((error as GoogleCalendarError).status).toBe(403);
+  });
+});
+
+const EVENT_URL =
+  "https://www.googleapis.com/calendar/v3/calendars/abc%40group.calendar.google.com/events/evt%2F1";
+
+describe("getEvent", () => {
+  it("pobiera jedno wydarzenie po id", async () => {
+    fetchMock.mockResolvedValue(respond({ id: "evt/1", ...EVENT }));
+
+    expect(await getEvent("evt/1")).toEqual({ id: "evt/1", ...EVENT });
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(EVENT_URL);
+    expect(new Headers(init.headers).get("Authorization")).toBe("Bearer tok");
+  });
+
+  it.each([404, 410])(
+    "zwraca null, gdy wydarzenia nie ma (%i)",
+    async (status) => {
+      fetchMock.mockResolvedValue(respond({}, status));
+      expect(await getEvent("evt/1")).toBeNull();
+    },
+  );
+
+  it("zwraca null dla wydarzenia anulowanego", async () => {
+    fetchMock.mockResolvedValue(respond({ ...EVENT, status: "cancelled" }));
+    expect(await getEvent("evt/1")).toBeNull();
+  });
+
+  it("rzuca GoogleCalendarError przy innym błędzie", async () => {
+    fetchMock.mockResolvedValue(respond({}, 500));
+    await expect(getEvent("evt/1")).rejects.toMatchObject({ status: 500 });
+  });
+});
+
+describe("patchEvent", () => {
+  it("wysyła zmiany PATCH-em jako JSON i zwraca link", async () => {
+    fetchMock.mockResolvedValue(
+      respond({ id: "evt/1", htmlLink: "https://cal/e/1" }),
+    );
+
+    const result = await patchEvent("evt/1", { status: "confirmed" });
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(EVENT_URL);
+    expect(init.method).toBe("PATCH");
+    expect(JSON.parse(init.body as string)).toEqual({ status: "confirmed" });
+    expect(result).toEqual({ id: "evt/1", htmlLink: "https://cal/e/1" });
+  });
+
+  it("rzuca GoogleCalendarError ze statusem przy błędzie", async () => {
+    fetchMock.mockResolvedValue(respond({}, 404));
+    await expect(patchEvent("evt/1", {})).rejects.toMatchObject({
+      status: 404,
+    });
+  });
+});
+
+describe("deleteEvent", () => {
+  it("usuwa wydarzenie DELETE-em", async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+
+    await deleteEvent("evt/1");
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(EVENT_URL);
+    expect(init.method).toBe("DELETE");
+  });
+
+  it.each([404, 410])(
+    "nie rzuca, gdy wydarzenia już nie ma (%i)",
+    async (status) => {
+      fetchMock.mockResolvedValue(respond({}, status));
+      await expect(deleteEvent("evt/1")).resolves.toBeUndefined();
+    },
+  );
+
+  it("rzuca GoogleCalendarError przy innym błędzie", async () => {
+    fetchMock.mockResolvedValue(respond({}, 500));
+    await expect(deleteEvent("evt/1")).rejects.toBeInstanceOf(
+      GoogleCalendarError,
+    );
   });
 });

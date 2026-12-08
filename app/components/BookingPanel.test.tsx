@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { warsawInstant } from "../lib/warsawTime";
@@ -165,5 +165,85 @@ describe("BookingPanel", () => {
       />,
     );
     expect(screen.getByRole("button", { name: "Zamknij" })).toHaveFocus();
+  });
+
+  it("przy zmianie terminu pokazuje potwierdzenie zmiany zamiast formularza", () => {
+    render(
+      <BookingPanel
+        open
+        range={RANGE}
+        reschedule={{
+          query: "id=evt1&r=klient&exp=1&sig=abc",
+          term: "śr 13.01, 10:00–12:00 (2 h)",
+          date: "2027-01-13",
+          role: "klient",
+        }}
+        onClose={() => {}}
+        onBooked={() => {}}
+      />,
+    );
+
+    expect(
+      screen.getByRole("dialog", { name: "Zmiana terminu" }),
+    ).toHaveTextContent("śr 13.01, 10:00–12:00 (2 h)");
+    expect(
+      screen.getByRole("button", { name: "Potwierdź zmianę terminu" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Imię")).not.toBeInTheDocument();
+  });
+
+  it("kółko myszy nad tłem przewija panel (kursor po otwarciu bywa poza nim)", () => {
+    const scrollBy = vi.fn();
+    render(
+      <BookingPanel
+        open
+        range={RANGE}
+        onClose={() => {}}
+        onBooked={() => {}}
+      />,
+    );
+    screen.getByTestId("booking-panel-scroll").scrollBy = scrollBy;
+
+    fireEvent.wheel(screen.getByTestId("booking-panel-backdrop"), {
+      deltaY: 120,
+    });
+
+    expect(scrollBy).toHaveBeenCalledWith({ top: 120 });
+  });
+
+  it("kółko nad samym panelem przewija go zwyczajnie, bez podwajania", () => {
+    const scrollBy = vi.fn();
+    render(
+      <BookingPanel
+        open
+        range={RANGE}
+        onClose={() => {}}
+        onBooked={() => {}}
+      />,
+    );
+    screen.getByTestId("booking-panel-scroll").scrollBy = scrollBy;
+
+    fireEvent.wheel(screen.getByLabelText("Imię"), { deltaY: 120 });
+
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+
+  it("przewija się wnętrze panelu, a nie animowany kontener (Chrome gubi przewijanie elementu w trakcie animacji transform)", () => {
+    render(
+      <BookingPanel
+        open
+        range={RANGE}
+        onClose={() => {}}
+        onBooked={() => {}}
+      />,
+    );
+    const dialog = screen.getByRole("dialog");
+    const scroller = screen.getByTestId("booking-panel-scroll");
+
+    expect(dialog).not.toBe(scroller);
+    expect(dialog).toContainElement(scroller);
+    expect(scroller.className).toContain("overflow-y-auto");
+    expect(scroller.className).not.toMatch(/animate-/);
+    expect(dialog.className).not.toContain("overflow-y-auto");
   });
 });

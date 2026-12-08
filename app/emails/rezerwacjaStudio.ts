@@ -22,7 +22,7 @@ import {
 } from "./base";
 
 /** Labels of the extra services the visitor chose. */
-export function chosenExtras(data: Rezerwacja) {
+export function chosenExtras(data: Pick<Rezerwacja, "dostarczamy">) {
   return DOSTARCZAMY_OPTIONS.filter((o) =>
     data.dostarczamy.includes(o.value),
   ).map((o) => o.label);
@@ -33,7 +33,11 @@ export function linesHtml(lines: string[]) {
   return lines.length ? lines.map(escapeHtml).join("<br>") : "—";
 }
 
-export function studioBookingHtml(data: Rezerwacja, eventLink?: string) {
+export function studioBookingHtml(
+  data: Rezerwacja,
+  eventLink?: string,
+  manageUrl = MANAGE_BOOKING_URL,
+) {
   const term = formatRange(data.range);
   const safeLink = eventLink?.startsWith("https://") ? eventLink : undefined;
 
@@ -44,7 +48,7 @@ export function studioBookingHtml(data: Rezerwacja, eventLink?: string) {
       eyebrow("Nowa rezerwacja · oczekuje"),
       heading(data.imie),
       termBlock("Termin", term),
-      button(MANAGE_BOOKING_URL, "Zarządzaj rezerwacją"),
+      button(manageUrl, "Zarządzaj rezerwacją"),
       detailTable([
         { label: "Imię", valueHtml: escapeHtml(data.imie) },
         {

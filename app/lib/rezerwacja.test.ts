@@ -100,6 +100,10 @@ describe("buildPendingEvent", () => {
       labbStatus: "pending",
       clientName: "Anna",
       clientEmail: "anna@example.com",
+      clientPhone: "535 520 745",
+      phoneOk: "1",
+      need: "Wynajem studia",
+      extras: "gafer",
     });
   });
 

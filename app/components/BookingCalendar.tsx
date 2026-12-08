@@ -39,6 +39,7 @@ import {
   warsawMinutes,
 } from "../lib/warsawTime";
 import BookingPanel from "./BookingPanel";
+import type { Reschedule } from "./RescheduleForm";
 
 type CellStatus = "free" | "busy" | "unavailable" | "loading";
 
@@ -79,21 +80,34 @@ const clamp = (n: number, min: number, max: number) =>
  * keyboard); it is always rounded up to whole hours. Then the booking panel
  * opens.
  * `now` comes from the server render, so the first render matches it.
+ * With `reschedule` a client moves their booking: the calendar opens on its
+ * week, doesn't count it as busy and doesn't touch the remembered time.
  */
-export default function BookingCalendar({ now }: { now: number }) {
+export default function BookingCalendar({
+  now,
+  reschedule,
+}: {
+  now: number;
+  reschedule?: Reschedule;
+}) {
   const today = warsawDate(now);
   const firstDate = firstBookableDate(now);
   const lastDate = lastBookableDate(now);
   const firstWeek = startOfWeek(firstDate);
   const lastWeek = startOfWeek(lastDate);
 
-  const [weekStart, setWeekStart] = useState(firstWeek);
-  const [activeDay, setActiveDay] = useState(firstDate);
+  const moving = !!reschedule;
+  const startDay =
+    reschedule && reschedule.date >= firstDate && reschedule.date <= lastDate
+      ? reschedule.date
+      : firstDate;
+  const [weekStart, setWeekStart] = useState(startOfWeek(startDay));
+  const [activeDay, setActiveDay] = useState(startDay);
   const [attempt, setAttempt] = useState(0);
   const [availability, setAvailability] = useState<Availability | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [focusCell, setFocusCell] = useState<Cell>({
-    date: firstDate,
+    date: startDay,
     slot: 0,
   });
   const [panelOpen, setPanelOpen] = useState(false);
@@ -105,6 +119,7 @@ export default function BookingCalendar({ now }: { now: number }) {
   // The server can't see the browser's storage, so this can only happen in
   // an effect, once, after hydration.
   useEffect(() => {
+    if (moving) return;
     const saved = loadRange();
     const restored = saved && rangeToSelection(saved, firstDate, lastDate);
     if (!restored) return;
@@ -114,11 +129,13 @@ export default function BookingCalendar({ now }: { now: number }) {
     setActiveDay(date);
     setFocusCell(restored.anchor);
     setSelection(restored);
-  }, [firstDate, lastDate]);
+  }, [firstDate, lastDate, moving]);
 
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const weekEnd = days[6];
-  const url = `/api/dostepnosc?od=${weekStart}&do=${weekEnd}`;
+  const url = `/api/dostepnosc?od=${weekStart}&do=${weekEnd}${
+    reschedule ? `&${reschedule.query}` : ""
+  }`;
   const key = `${url}#${attempt}`;
 
   useEffect(() => {
@@ -192,10 +209,10 @@ export default function BookingCalendar({ now }: { now: number }) {
   const savedStart = settled ? range?.start : undefined;
   const savedEnd = settled ? range?.end : undefined;
   useEffect(() => {
-    if (savedStart !== undefined && savedEnd !== undefined) {
+    if (!moving && savedStart !== undefined && savedEnd !== undefined) {
       saveRange({ start: savedStart, end: savedEnd });
     }
-  }, [savedStart, savedEnd]);
+  }, [savedStart, savedEnd, moving]);
 
   function closePanel() {
     setPanelOpen(false);
@@ -275,6 +292,13 @@ export default function BookingCalendar({ now }: { now: number }) {
 
   return (
     <section aria-label="Kalendarz dostępności studia">
+      {reschedule && (
+        <p className="mb-6 rounded-xl border border-line-strong bg-surface p-5 text-paper">
+          Zmieniasz termin rezerwacji:{" "}
+          <span className="font-mono tracking-[0.05em]">{reschedule.term}</span>
+          . Zaznacz nowy termin. Obecny jest pokazany jako wolny.
+        </p>
+      )}
       <div className="flex items-center justify-between gap-4">
         <button
           type="button"
@@ -460,10 +484,11 @@ export default function BookingCalendar({ now }: { now: number }) {
       <BookingPanel
         open={panelOpen}
         range={range}
+        reschedule={reschedule}
         onClose={closePanel}
         onBooked={() => {
           // Show the new booking as busy; the panel keeps its thank-you.
-          clearRange();
+          if (!moving) clearRange();
           setBooked(true);
           setAttempt((n) => n + 1);
         }}

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { validateRange } from "../../lib/availability";
+import { manageLinks, type ManageLinks } from "../../lib/bookingLink";
 import { sendBookingMail, studioAddress } from "../../lib/bookingMail";
 import { clearBusyTimeCache, fetchBusyTime } from "../../lib/busyTime";
 import { createEvent } from "../../lib/googleCalendar";
@@ -31,7 +32,11 @@ const error = (message: string, status: number) =>
   NextResponse.json({ error: message }, { status });
 
 /** Emails the studio and the client; true if the client's email went out. */
-async function notify(data: Rezerwacja, eventLink?: string) {
+async function notify(
+  data: Rezerwacja,
+  links: ManageLinks | null,
+  eventLink?: string,
+) {
   const studio = studioAddress();
   if (!studio) {
     console.error(
@@ -41,7 +46,7 @@ async function notify(data: Rezerwacja, eventLink?: string) {
   }
   try {
     await sendBookingMail({
-      ...buildStudioMail(data, eventLink),
+      ...buildStudioMail(data, eventLink, links?.studio),
       to: studio,
       replyTo: data.email,
     });
@@ -50,7 +55,7 @@ async function notify(data: Rezerwacja, eventLink?: string) {
   }
   try {
     await sendBookingMail({
-      ...buildClientMail(data),
+      ...buildClientMail(data, links?.klient),
       to: data.email,
       replyTo: studio,
     });
@@ -116,6 +121,7 @@ export async function POST(request: Request) {
   }
   clearBusyTimeCache();
 
-  const emailSent = await notify(data, created.htmlLink);
+  const links = manageLinks(created.id, data.range);
+  const emailSent = await notify(data, links, created.htmlLink);
   return NextResponse.json({ success: true, emailSent });
 }

@@ -4,6 +4,7 @@ const { listEvents } = vi.hoisted(() => ({ listEvents: vi.fn() }));
 
 vi.mock("../../lib/googleCalendar", () => ({ listEvents }));
 
+import { linkParams, type LinkRole } from "../../lib/bookingLink";
 import { clearBusyTimeCache } from "../../lib/busyTime";
 import { warsawInstant } from "../../lib/warsawTime";
 import { GET } from "./route";
@@ -104,5 +105,38 @@ describe("GET /api/dostepnosc", () => {
       error: "Nie udało się pobrać dostępności.",
     });
     expect(console.error).toHaveBeenCalled();
+  });
+
+  describe("przy zmianie terminu (link klienta)", () => {
+    const SECRET = "s".repeat(32);
+    const link = (role: LinkRole) =>
+      linkParams(
+        { id: "evt1", role, exp: Date.parse("2027-01-14T16:00:00Z") },
+        SECRET,
+      );
+
+    beforeEach(() => vi.stubEnv("BOOKING_SECRET", SECRET));
+
+    it.each(["klient", "studio"] as const)(
+      "pomija rezerwację przenoszoną z linku (%s) i nie korzysta z pamięci",
+      async (role) => {
+        await get("od=2027-01-11&do=2027-01-17"); // trafia do pamięci
+
+        const response = await get(`od=2027-01-11&do=2027-01-17&${link(role)}`);
+
+        expect(await response.json()).toEqual({ busy: [] });
+        expect(listEvents).toHaveBeenCalledTimes(2);
+      },
+    );
+
+    it.each([
+      [
+        "zmienionym podpisem",
+        () => link("klient").replace(/sig=\w+/, `sig=${"0".repeat(64)}`),
+      ],
+    ])("z %s pokazuje zwykłą zajętość", async (_, query) => {
+      const response = await get(`od=2027-01-11&do=2027-01-17&${query()}`);
+      expect((await response.json()).busy).toHaveLength(1);
+    });
   });
 });

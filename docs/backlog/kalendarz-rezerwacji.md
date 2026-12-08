@@ -1,6 +1,6 @@
 # Feature: kalendarz rezerwacji zsynchronizowany z Google Calendar
 
-Status: **w realizacji: etapy 0, A i B zrobione.** Realizacja etapami 0 → A → B → C. Po każdym etapie przerwa na akceptację użytkownika i osobny commit. Każdy etap przechodzi przez `/feature` (TDD + verifier).
+Status: **etapy 0, A, B i C zrobione** (C czeka na akceptację użytkownika). Realizacja etapami 0 → A → B → C. Po każdym etapie przerwa na akceptację użytkownika i osobny commit. Każdy etap przechodzi przez `/feature` (TDD + verifier).
 
 ## Cel
 
@@ -113,7 +113,7 @@ Plan pierwotny:
 
 - szkic formularza w `localStorage` na 2 dni zamiast cookies ([ADR 0005](../adr/0005-formularz-rezerwacji-szkic-i-ochrona.md));
 - mail do studia nie ma jeszcze przycisków ZATWIERDŹ / ODRZUĆ (etap C), tylko przycisk do wydarzenia w Google; zatwierdzanie do etapu C ręczne w kalendarzu;
-- maile w HTML z formatek w `app/emails/` (jasny układ, logo i ikony PNG z `public/images`) oraz w wersji tekstowej; przyciski „Zarządzaj (swoją) rezerwacją” prowadzą na razie na stronę główną, w etapie C na stronę zarządzania rezerwacją;
+- maile w HTML z formatek w `app/emails/` (jasny układ, logo PNG z `public/images`, ikony w stopce jako emotikony) oraz w wersji tekstowej; przyciski „Zarządzaj (swoją) rezerwacją” prowadzą na razie na stronę główną, w etapie C na stronę zarządzania rezerwacją;
 - wybrany termin też zapamiętywany w `localStorage` na 2 dni i przywracany po powrocie na `/kalendarz`;
 - przycisk `ZAREZERWUJ` w headerze prowadzi do `/kalendarz`; `/kalendarz` jest w sitemapie i bez `noindex`. Przyciski „Zarezerwuj” w `StudioActions` i `PricingDialog` też prowadzą do `/kalendarz`, a `/wynajem` zostaje jako formularz ogólnego zapytania;
 - polityka prywatności uzupełniona o Kalendarz Google, Gmail, szkic w przeglądarce, IP do limitu zgłoszeń i prawa osób (do przeglądu prawnego);
@@ -142,6 +142,20 @@ Plan pierwotny:
    - **Testy:** `buildPendingEvent(payload, range)` (tytuł, opis, extendedProperties, czasy w strefie Warszawy); 400 przy złych danych lub zakresie; 409 przy kolizji; honeypot wypełniony daje udawany sukces bez wydarzenia; kolejność efektów (bez wydarzenia nie ma maili).
 
 ## Etap C: zatwierdzanie i odrzucanie z maila
+
+**Status: zrobiony (2026-12-08).** Zakres rozszerzony o zarządzanie rezerwacją przez klienta ([ADR 0006](../adr/0006-zarzadzanie-rezerwacja-podpisanymi-linkami.md)). Różnice względem planu poniżej:
+
+- zamiast osobnych linków ZATWIERDŹ / ODRZUĆ jest jeden **link do zarządzania** dla studia i jeden dla klienta: `/rezerwacja/zarzadzaj?id&r=studio|klient&exp&sig`, podpis `HMAC-SHA256(BOOKING_SECRET, "{rola}.{id}.{exp}")`;
+- studio: oczekująca → „Zatwierdź” / „Odrzuć”, zatwierdzona → „Odwołaj” (usunięcie + mail do klienta) (decyzja 2026-12-08);
+- klient: „Odwołaj” (od razu usuwa wydarzenie, mail do obu stron) i „Zmień termin” (wybór w `/kalendarz` z linkiem; własna rezerwacja nie blokuje; nowy termin wraca do statusu oczekującej), obie do **2 dni kalendarzowych przed dniem rezerwacji** (decyzje 2026-12-08);
+- akcje idą przez `POST /api/rezerwacja/zarzadzaj`, strona tylko czyta kalendarz;
+- `extendedProperties` przechowuje też telefon, zgodę na telefon, potrzebę i dodatki; starsze wydarzenia działają bez nich;
+- zatwierdzenie nie wysyła maila do studia (to studio je wykonało);
+- studio też zmienia termin przez system (link studia → `/kalendarz`): status bez zmian, mail do klienta (decyzja 2026-12-08);
+- linki ważne do końca dnia rezerwacji, odnawiane mailem przy każdej zmianie terminu przez stronę (stare działają do swojej daty); ręczne przeniesienie w Google nie wysyła maili, a zajętość odświeża się w ciągu minuty (decyzja 2026-12-08);
+- przycisk adresu w stopce maili prowadzi do `https://maps.app.goo.gl/T9YwaCZp82WUMUY27`.
+
+Plan pierwotny:
 
 7. **Linki w mailu:** `/rezerwacja/akcja?id={eventId}&a={approve|reject}&exp={unix}&sig={hmac}`
    - `sig = HMAC-SHA256(BOOKING_SECRET, "{id}.{a}.{exp}")`, porównanie przez `timingSafeEqual`;

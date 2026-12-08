@@ -3,7 +3,7 @@
  * a light grey card with the logo, and contact buttons below it. Unlike the
  * site, emails are light, because most inboxes are. Email clients ignore
  * stylesheets, web fonts and SVG, so everything is tables with inline
- * styles, system fonts and PNG images (logo, icons) served by the site.
+ * styles, system fonts, a PNG logo served by the site and emoji icons.
  *
  * Helpers whose parameter ends in `Html` take markup as is; every other
  * text is escaped. Anything a visitor typed must go through `escapeHtml`
@@ -39,17 +39,14 @@ const LABEL = `font-family:${FONT};font-size:11px;line-height:16px;letter-spacin
 /** The cube monogram, served by the site: emails can't embed SVG. */
 const LOGO_URL = `${STUDIO_WEBSITE}/images/LABB_Alpha_Small.png`;
 
-/** Line icons for the contact buttons, 60px drawn for 20px on screen. */
-const iconUrl = (name: "map" | "phone" | "mail" | "web") =>
-  `${STUDIO_WEBSITE}/images/email/icon-${name}.png`;
-
 /**
  * Where "manage your booking" buttons lead. For now the home page; stage C
  * replaces it with a page for managing one booking.
  */
 export const MANAGE_BOOKING_URL = STUDIO_WEBSITE;
 
-export const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(STUDIO_ADDRESS)}`;
+/** The studio's pin in Google Maps, as the studio shares it. */
+export const MAPS_URL = "https://maps.app.goo.gl/T9YwaCZp82WUMUY27";
 
 export function escapeHtml(text: string) {
   return text
@@ -137,15 +134,11 @@ ${body}
 }
 
 /** A contact button under the card: icon and text, one per line. */
-function contactButton(
-  href: string,
-  icon: Parameters<typeof iconUrl>[0],
-  label: string,
-) {
+function contactButton(href: string, icon: string, label: string) {
   return `<tr><td style="padding:0 0 8px;">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
 <td style="background:${C.card};border:1px solid ${C.cardBorder};border-radius:7px;">
-<a href="${escapeHtml(href)}" style="display:inline-block;padding:10px 16px;font-family:${FONT};font-size:14px;line-height:20px;color:${C.text};text-decoration:none;"><img src="${iconUrl(icon)}" width="20" height="20" alt="" style="display:inline-block;width:20px;height:20px;margin-right:10px;border:0;vertical-align:middle;"><span style="vertical-align:middle;">${escapeHtml(label)}</span></a>
+<a href="${escapeHtml(href)}" style="display:inline-block;padding:10px 16px;font-family:${FONT};font-size:14px;line-height:20px;color:${C.text};text-decoration:none;"><span aria-hidden="true" style="padding-right:8px;">${icon}</span>${escapeHtml(label)}</a>
 </td></tr></table>
 </td></tr>`;
 }
@@ -154,10 +147,10 @@ function footer() {
   const site = STUDIO_WEBSITE.replace(/^https:\/\//, "");
   return `<p style="margin:0 0 12px;font-family:${FONT};font-size:13px;line-height:20px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:${C.text};">LABB Studio</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-${contactButton(MAPS_URL, "map", STUDIO_ADDRESS)}
-${contactButton(telHref(STUDIO_PHONE), "phone", STUDIO_PHONE)}
-${contactButton(`mailto:${CONTACT_EMAIL}`, "mail", CONTACT_EMAIL)}
-${contactButton(STUDIO_WEBSITE, "web", site)}
+${contactButton(MAPS_URL, "📍", STUDIO_ADDRESS)}
+${contactButton(telHref(STUDIO_PHONE), "📞", STUDIO_PHONE)}
+${contactButton(`mailto:${CONTACT_EMAIL}`, "✉️", CONTACT_EMAIL)}
+${contactButton(STUDIO_WEBSITE, "🌐", site)}
 </table>`;
 }
 
@@ -190,7 +183,9 @@ export function emailLayout({
 <tr><td align="left" style="padding:24px 20px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
 <tr><td style="background:${C.card};border:1px solid ${C.cardBorder};border-radius:14px;padding:32px 28px;">
-<img src="${LOGO_URL}" width="140" height="140" alt="LABB Studio" style="display:block;width:140px;height:140px;margin:0 0 24px;border:0;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center">
+<img src="${LOGO_URL}" width="140" height="140" alt="LABB Studio" style="display:block;width:140px;height:140px;margin:0 auto 24px;border:0;">
+</td></tr></table>
 ${contentHtml}
 </td></tr>
 <tr><td style="padding:28px 4px 0;">

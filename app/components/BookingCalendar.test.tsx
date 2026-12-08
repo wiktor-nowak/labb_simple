@@ -479,4 +479,59 @@ describe("BookingCalendar", () => {
 
     await screen.findByRole("button", { name: "pt 15.01, 10:00–10:15, wolne" });
   });
+
+  describe("zmiana terminu rezerwacji", () => {
+    const RESCHEDULE = {
+      query: "id=evt1&r=klient&exp=1800000000&sig=abc",
+      term: "śr 20.01, 10:00–12:00 (2 h)",
+      date: "2027-01-20",
+      role: "klient" as const,
+    };
+
+    async function renderReschedule() {
+      const user = userEvent.setup();
+      render(<BookingCalendar now={NOW} reschedule={RESCHEDULE} />);
+      await screen.findAllByRole("button", { name: /, wolne$/ });
+      return user;
+    }
+
+    it("otwiera tydzień rezerwacji i pyta o zajętość z linkiem klienta", async () => {
+      await renderReschedule();
+
+      expect(fetchMock).toHaveBeenCalledWith(
+        `/api/dostepnosc?od=2027-01-18&do=2027-01-24&${RESCHEDULE.query}`,
+        expect.anything(),
+      );
+      expect(screen.getByText(/Zmieniasz termin rezerwacji/)).toHaveTextContent(
+        "śr 20.01, 10:00–12:00 (2 h)",
+      );
+    });
+
+    it("po wyborze otwiera potwierdzenie zmiany, nie formularz", async () => {
+      const user = await renderReschedule();
+
+      await user.click(cell("czw 21.01, 10:00–10:15, wolne"));
+      await user.click(reserveButton());
+
+      const dialog = screen.getByRole("dialog", { name: "Zmiana terminu" });
+      expect(dialog).toHaveTextContent("czw 21.01, 10:00–11:00 (1 h)");
+      expect(screen.queryByLabelText("Imię")).not.toBeInTheDocument();
+    });
+
+    it("nie zapisuje ani nie przywraca terminu z pamięci przeglądarki", async () => {
+      saveRange(
+        {
+          start: warsawInstant("2027-01-15", 9 * 60),
+          end: warsawInstant("2027-01-15", 10 * 60),
+        },
+        NOW,
+      );
+      const before = localStorage.getItem("labb-booking-range");
+      const user = await renderReschedule();
+
+      expect(screen.queryByTestId("selection-tile")).not.toBeInTheDocument();
+      await user.click(cell("czw 21.01, 10:00–10:15, wolne"));
+      expect(localStorage.getItem("labb-booking-range")).toBe(before);
+    });
+  });
 });

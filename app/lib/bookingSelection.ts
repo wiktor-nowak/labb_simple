@@ -85,9 +85,13 @@ export function formatDuration({ start, end }: Interval) {
   return duration(Math.round((end - start) / 60_000));
 }
 
+/** E.g. "pt 15.01" for "2027-01-15". */
+export function formatDay(date: string) {
+  return `${WEEKDAYS_SHORT[weekdayIndex(date)]} ${shortDate(date)}`;
+}
+
 /** E.g. "pt 15.01, 14:00–17:00 (3 h)", in Polish time. */
 export function formatRange(range: Interval) {
-  const date = warsawDate(range.start);
-  const day = WEEKDAYS_SHORT[weekdayIndex(date)];
-  return `${day} ${shortDate(date)}, ${formatHours(range)} (${formatDuration(range)})`;
+  const day = formatDay(warsawDate(range.start));
+  return `${day}, ${formatHours(range)} (${formatDuration(range)})`;
 }

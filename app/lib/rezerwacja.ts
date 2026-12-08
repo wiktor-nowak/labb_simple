@@ -115,7 +115,27 @@ function details(data: Rezerwacja) {
 }
 
 /** Google Calendar's colour "Banana" (yellow), for bookings still pending. */
-const PENDING_COLOR = "5";
+export const PENDING_COLOR = "5";
+
+export const pendingSummary = (imie: string, potrzeba: string) =>
+  `[OCZEKUJE] ${imie}${potrzeba ? `: ${potrzeba}` : ""}`;
+
+export const PENDING_HEADER =
+  "Rezerwacja ze strony, oczekuje na zatwierdzenie.";
+
+/** Who booked and what, kept on the event for the booking's later steps. */
+function bookingProperties(data: Rezerwacja) {
+  return {
+    labbBooking: "1",
+    labbStatus: "pending",
+    clientName: data.imie,
+    clientEmail: data.email,
+    clientPhone: data.telefon,
+    phoneOk: data.zgodaTelefon ? "1" : "0",
+    need: data.potrzeba,
+    extras: data.dostarczamy.join(","),
+  };
+}
 
 /**
  * The Pending Booking as a Google Calendar event. Its time is the Rental Time
@@ -127,42 +147,38 @@ export function buildPendingEvent(data: Rezerwacja) {
     timeZone: "Europe/Warsaw",
   });
   return {
-    summary: `[OCZEKUJE] ${data.imie}: ${data.potrzeba}`,
-    description: [
-      "Rezerwacja ze strony, oczekuje na zatwierdzenie.",
-      "",
-      details(data),
-    ].join("\n"),
+    summary: pendingSummary(data.imie, data.potrzeba),
+    description: [PENDING_HEADER, "", details(data)].join("\n"),
     start: at(data.range.start),
     end: at(data.range.end),
     status: "tentative",
     colorId: PENDING_COLOR,
-    extendedProperties: {
-      private: {
-        labbBooking: "1",
-        labbStatus: "pending",
-        clientName: data.imie,
-        clientEmail: data.email,
-      },
-    },
+    extendedProperties: { private: bookingProperties(data) },
   };
 }
 
 /** An email in both forms: HTML from `app/emails`, plain text as fallback. */
 export type Mail = { subject: string; text: string; html: string };
 
-export function buildStudioMail(data: Rezerwacja, eventLink?: string): Mail {
+export function buildStudioMail(
+  data: Rezerwacja,
+  eventLink?: string,
+  manageUrl = MANAGE_BOOKING_URL,
+): Mail {
   return {
     subject: `Nowa rezerwacja (oczekuje): ${data.imie}, ${formatRange(data.range)}`,
     text: [
       details(data),
       ...(eventLink ? ["", `Wydarzenie: ${eventLink}`] : []),
     ].join("\n"),
-    html: studioBookingHtml(data, eventLink),
+    html: studioBookingHtml(data, eventLink, manageUrl),
   };
 }
 
-export function buildClientMail(data: Rezerwacja): Mail {
+export function buildClientMail(
+  data: Rezerwacja,
+  manageUrl = MANAGE_BOOKING_URL,
+): Mail {
   return {
     subject: "LABB Studio: otrzymaliśmy zgłoszenie rezerwacji",
     text: [
@@ -175,13 +191,13 @@ export function buildClientMail(data: Rezerwacja): Mail {
       "",
       "Termin jest wstępnie zablokowany i czeka na potwierdzenie. Odezwiemy się wkrótce, zwykle w ciągu 24 godzin.",
       "",
-      `Zarządzaj swoją rezerwacją: ${MANAGE_BOOKING_URL}`,
+      `Zarządzaj swoją rezerwacją: ${manageUrl}`,
       "",
       "Jeśli chcesz doprecyzować swoje zgłoszenie, odpowiedz na tę wiadomość albo zadzwoń do nas.",
       "",
       "Do zobaczenia w studiu,",
       "Zespół LABB",
     ].join("\n"),
-    html: clientBookingHtml(data),
+    html: clientBookingHtml(data, manageUrl),
   };
 }
