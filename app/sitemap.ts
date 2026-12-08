@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/studio", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/sprzet", priority: 0.8, changeFrequency: "monthly" as const },
     { path: "/wynajem", priority: 0.9, changeFrequency: "monthly" as const },
+    { path: "/kalendarz", priority: 0.9, changeFrequency: "daily" as const },
     { path: "/kontakt", priority: 0.7, changeFrequency: "yearly" as const },
     { path: "/jak-dotrzec", priority: 0.6, changeFrequency: "yearly" as const },
     {

@@ -4,3 +4,4 @@ export const CONTACT_EMAIL = "labbspace@gmail.com";
 export const WHATSAPP_HREF = "https://wa.me/48535520745";
 export const STUDIO_NIP = "6343003840";
 export const STUDIO_REGON = "520546848";
+export const STUDIO_WEBSITE = "https://labbstudio.pl";

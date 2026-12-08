@@ -3,25 +3,35 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import type { Interval } from "../lib/availability";
-import { formatRange } from "../lib/bookingSelection";
+import RezerwacjaForm from "./RezerwacjaForm";
 
 type BookingPanelProps = {
   open: boolean;
   range: Interval | null;
   onClose: () => void;
+  /** The booking was saved. */
+  onBooked: () => void;
 };
 
 /**
  * Side panel that slides in from the right once a visitor picks a time on
- * the calendar. Holds the booking form from the next stage; for now it only
- * confirms the chosen time.
+ * the calendar, with the booking form for that time. "Zmień termin" just
+ * closes it: the form keeps its fields as a draft.
  */
 export default function BookingPanel({
   open,
   range,
   onClose,
+  onBooked,
 }: BookingPanelProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // Latest onClose without re-running the effect below: re-running it would
+  // move focus back to "Zamknij" while the visitor types in the form.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -32,7 +42,25 @@ export default function BookingPanel({
     closeRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") onCloseRef.current();
+      if (event.key === "Tab") keepFocusInside(event);
+    };
+
+    // Modal: Tab and Shift+Tab cycle within the panel.
+    const keepFocusInside = (event: KeyboardEvent) => {
+      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]):not([tabindex="-1"]), select, textarea, [tabindex="0"]',
+      );
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
 
@@ -41,7 +69,7 @@ export default function BookingPanel({
       window.removeEventListener("keydown", handleKeyDown);
       previousFocus?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -52,6 +80,7 @@ export default function BookingPanel({
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="booking-panel-title"
@@ -86,9 +115,13 @@ export default function BookingPanel({
           Rezerwacja terminu
         </h2>
         {range && (
-          <p className="mt-6 font-mono text-sm tracking-[0.1em] text-paper">
-            {formatRange(range)}
-          </p>
+          <div className="mt-8">
+            <RezerwacjaForm
+              range={range}
+              onChangeTerm={onClose}
+              onBooked={onBooked}
+            />
+          </div>
         )}
       </div>
     </div>,

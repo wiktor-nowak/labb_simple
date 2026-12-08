@@ -160,15 +160,14 @@ export default function PricingDialog({ open, onClose }: PricingDialogProps) {
         </div>
 
         <div className="mt-10 flex flex-wrap gap-4">
-          <button
-            type="button"
+          {/* Closing first also covers clicking it while already on /kalendarz. */}
+          <Link
+            href="/kalendarz"
+            onClick={onClose}
             className="inline-flex cursor-pointer items-center rounded-[7px] bg-signal px-6 py-3 font-mono text-xs font-bold tracking-[0.2em] text-signal-ink uppercase transition-opacity hover:opacity-90"
-            onClick={() => {
-              window.location.href = "/wynajem";
-            }}
           >
             Zarezerwuj
-          </button>
+          </Link>
           <button
             type="button"
             className="inline-flex cursor-pointer items-center rounded-[7px] border border-line-strong px-6 py-3 font-mono text-xs font-bold tracking-[0.2em] text-paper uppercase transition-colors hover:bg-white/5"

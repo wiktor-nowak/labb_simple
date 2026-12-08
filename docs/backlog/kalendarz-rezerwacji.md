@@ -1,6 +1,6 @@
 # Feature: kalendarz rezerwacji zsynchronizowany z Google Calendar
 
-Status: **w realizacji: etapy 0 i A zrobione.** Realizacja etapami 0 → A → B → C. Po każdym etapie przerwa na akceptację użytkownika i osobny commit. Każdy etap przechodzi przez `/feature` (TDD + verifier).
+Status: **w realizacji: etapy 0, A i B zrobione.** Realizacja etapami 0 → A → B → C. Po każdym etapie przerwa na akceptację użytkownika i osobny commit. Każdy etap przechodzi przez `/feature` (TDD + verifier).
 
 ## Cel
 
@@ -21,7 +21,9 @@ Klient widzi na stronie, kiedy studio jest zajęte (bez szczegółów), zaznacza
 | Maile do klienta | **Tak**: potwierdzenie przyjęcia zgłoszenia, a potem mail o zatwierdzeniu albo odrzuceniu |
 | Odrzucenie | **Usunięcie** wydarzenia z Google |
 | Kalendarz | **Osobny, dedykowany** kalendarz na prywatnym koncie Google (nie Workspace) |
-| Skrzynka | Jest osobny adres mailowy do systemu. *Do potwierdzenia przy etapie B: czy to obecny `GMAIL_USER`, czy nowe dane SMTP* |
+| Skrzynka (2026-12-08) | Maile do studia i klientów z obecnego **`GMAIL_USER`** |
+| Formularz rezerwacji (2026-12-08) | Pola jak w `/wynajem` bez „preferowanego terminu” + **wymagana akceptacja regulaminu wynajmu i polityki prywatności** |
+| Szkic formularza (2026-12-08) | „Zmień termin” zamyka panel, wpisane dane zostają do wysłania lub **2 dni** (`localStorage`, [ADR 0005](../adr/0005-formularz-rezerwacji-szkic-i-ochrona.md)) |
 | Panel admina | **Nie** (na razie). Zarządzanie przez podpisane linki w mailu |
 | Obecny `/wynajem` | **Bez zmian.** Nowy formularz w panelu na `/kalendarz` |
 | Formularz rezerwacji (2026-12-08) | **Panel wysuwany z prawej** na `/kalendarz` zamiast osobnej strony `/rezerwacja` |
@@ -106,6 +108,18 @@ Plan pierwotny:
    - **Testy:** czysta funkcja `selectionToRange(anchorCell, currentCell)` (odwrotny kierunek, zaokrąglanie do siatki) + test komponentu: kliknięcie zajętej komórki nie zaznacza, poprawne zaznaczenie aktywuje przycisk z właściwym href.
 
 ## Etap B: formularz w panelu i wydarzenie oczekujące
+
+**Status: zrobiony (2026-12-08).** Różnice względem planu poniżej:
+
+- szkic formularza w `localStorage` na 2 dni zamiast cookies ([ADR 0005](../adr/0005-formularz-rezerwacji-szkic-i-ochrona.md));
+- mail do studia nie ma jeszcze przycisków ZATWIERDŹ / ODRZUĆ (etap C), tylko przycisk do wydarzenia w Google; zatwierdzanie do etapu C ręczne w kalendarzu;
+- maile w HTML z formatek w `app/emails/` (jasny układ, logo i ikony PNG z `public/images`) oraz w wersji tekstowej; przyciski „Zarządzaj (swoją) rezerwacją” prowadzą na razie na stronę główną, w etapie C na stronę zarządzania rezerwacją;
+- wybrany termin też zapamiętywany w `localStorage` na 2 dni i przywracany po powrocie na `/kalendarz`;
+- przycisk `ZAREZERWUJ` w headerze prowadzi do `/kalendarz`; `/kalendarz` jest w sitemapie i bez `noindex`. Przyciski „Zarezerwuj” w `StudioActions` i `PricingDialog` też prowadzą do `/kalendarz`, a `/wynajem` zostaje jako formularz ogólnego zapytania;
+- polityka prywatności uzupełniona o Kalendarz Google, Gmail, szkic w przeglądarce, IP do limitu zgłoszeń i prawa osób (do przeglądu prawnego);
+- przy otwarciu panelu zaznaczenie jest zatwierdzane, więc po „Zmień termin” kliknięcie zaczyna nowe zaznaczenie.
+
+Plan pierwotny:
 
 5. **Formularz w `BookingPanel`** (zamiast strony `/rezerwacja`, decyzja 2026-12-08): nowy `RezerwacjaForm` (wzorowany na `WynajemForm`, wspólna walidacja z `app/lib/wynajem.ts`):
    - termin z zaznaczenia w kalendarzu, pokazany tylko do odczytu; „zmień termin” zamyka panel;

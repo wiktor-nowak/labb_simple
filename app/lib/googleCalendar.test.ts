@@ -6,7 +6,7 @@ vi.mock("./googleAuth", () => ({
   getCalendarAuth: () => ({ getAccessToken }),
 }));
 
-import { GoogleCalendarError, listEvents } from "./googleCalendar";
+import { GoogleCalendarError, createEvent, listEvents } from "./googleCalendar";
 
 const FROM = Date.parse("2027-01-11T00:00:00Z");
 const TO = Date.parse("2027-01-18T00:00:00Z");
@@ -101,5 +101,45 @@ describe("listEvents", () => {
 
     await expect(listEvents(FROM, TO)).rejects.toThrow(GoogleCalendarError);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("createEvent", () => {
+  const NEW_EVENT = {
+    summary: "[OCZEKUJE] Anna: Wynajem studia",
+    start: { dateTime: "2027-01-15T15:45:00.000Z", timeZone: "Europe/Warsaw" },
+    end: { dateTime: "2027-01-15T17:45:00.000Z", timeZone: "Europe/Warsaw" },
+    status: "tentative",
+  };
+
+  it("wysyła wydarzenie POST-em jako JSON i zwraca jego id i link", async () => {
+    fetchMock.mockResolvedValue(
+      respond({ id: "evt1", htmlLink: "https://calendar.google.com/e/1" }),
+    );
+
+    const created = await createEvent(NEW_EVENT);
+
+    expect(created).toEqual({
+      id: "evt1",
+      htmlLink: "https://calendar.google.com/e/1",
+    });
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(
+      "https://www.googleapis.com/calendar/v3/calendars/abc%40group.calendar.google.com/events",
+    );
+    expect(init.method).toBe("POST");
+    const headers = new Headers(init.headers);
+    expect(headers.get("Authorization")).toBe("Bearer tok");
+    expect(headers.get("Content-Type")).toBe("application/json");
+    expect(JSON.parse(String(init.body))).toEqual(NEW_EVENT);
+  });
+
+  it("rzuca GoogleCalendarError ze statusem przy błędzie", async () => {
+    fetchMock.mockResolvedValue(respond({ error: {} }, 403));
+
+    const error = await createEvent(NEW_EVENT).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(GoogleCalendarError);
+    expect((error as GoogleCalendarError).status).toBe(403);
   });
 });

@@ -18,6 +18,7 @@ import {
   validateRange,
   type Interval,
 } from "../lib/availability";
+import { clearRange, loadRange, saveRange } from "../lib/bookingDraft";
 import {
   SLOTS_PER_DAY,
   WEEKDAYS_SHORT,
@@ -96,8 +97,24 @@ export default function BookingCalendar({ now }: { now: number }) {
     slot: 0,
   });
   const [panelOpen, setPanelOpen] = useState(false);
+  const [booked, setBooked] = useState(false);
   const cellRefs = useRef(new Map<string, HTMLButtonElement>());
   const lastPointer = useRef("");
+
+  // After the server render: bring back the time chosen on an earlier visit.
+  // The server can't see the browser's storage, so this can only happen in
+  // an effect, once, after hydration.
+  useEffect(() => {
+    const saved = loadRange();
+    const restored = saved && rangeToSelection(saved, firstDate, lastDate);
+    if (!restored) return;
+    const { date } = restored.anchor;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- see above
+    setWeekStart(startOfWeek(date));
+    setActiveDay(date);
+    setFocusCell(restored.anchor);
+    setSelection(restored);
+  }, [firstDate, lastDate]);
 
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const weekEnd = days[6];
@@ -171,12 +188,28 @@ export default function BookingCalendar({ now }: { now: number }) {
     !range || !busy || validateRange(range, busy, now).length === 0;
   const canBook = settled && busy !== null && problems.length === 0;
 
+  // Remember the chosen time, so it survives leaving and closing the page.
+  const savedStart = settled ? range?.start : undefined;
+  const savedEnd = settled ? range?.end : undefined;
+  useEffect(() => {
+    if (savedStart !== undefined && savedEnd !== undefined) {
+      saveRange({ start: savedStart, end: savedEnd });
+    }
+  }, [savedStart, savedEnd]);
+
+  function closePanel() {
+    setPanelOpen(false);
+    if (booked) {
+      setBooked(false);
+      setSelection(null);
+    }
+  }
+
   function goToWeek(start: string) {
     setWeekStart(start);
     const day = start === firstWeek ? firstDate : start;
     setActiveDay(day);
     setFocusCell({ date: day, slot: 0 });
-    setSelection(null);
   }
 
   /** Click, tap or Enter/Space: first the start, then (optionally) the end. */
@@ -303,7 +336,7 @@ export default function BookingCalendar({ now }: { now: number }) {
       ) : (
         <div
           aria-busy={!busy}
-          className="mt-6 grid grid-cols-[3rem_minmax(0,1fr)] select-none tablet:grid-cols-[3.5rem_repeat(7,minmax(0,1fr))]"
+          className="isolate mt-6 grid grid-cols-[3rem_minmax(0,1fr)] select-none tablet:grid-cols-[3.5rem_repeat(7,minmax(0,1fr))]"
         >
           <div aria-hidden className="pt-10">
             {Array.from({ length: SLOTS_PER_DAY }, (_, slot) => (
@@ -396,7 +429,7 @@ export default function BookingCalendar({ now }: { now: number }) {
         </div>
       )}
 
-      <div className="sticky bottom-0 mt-6 flex flex-col gap-4 border-t border-line bg-ink py-5 tablet:flex-row tablet:items-center tablet:justify-between">
+      <div className="sticky bottom-0 z-10 mt-6 flex flex-col gap-4 border-t border-line bg-ink py-5 tablet:flex-row tablet:items-center tablet:justify-between">
         <div aria-live="polite" className="min-h-10 pl-12 tablet:pl-14">
           {range && (
             <p className="font-mono text-sm tracking-[0.1em] text-paper">
@@ -413,7 +446,11 @@ export default function BookingCalendar({ now }: { now: number }) {
         <button
           type="button"
           disabled={!canBook}
-          onClick={() => setPanelOpen(true)}
+          onClick={() => {
+            // Settle the selection: after "Zmień termin" a click starts anew.
+            setSelection((s) => s && { ...s, phase: "done" });
+            setPanelOpen(true);
+          }}
           className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-[7px] bg-signal px-6 py-3 font-mono text-xs font-bold tracking-[0.2em] text-signal-ink uppercase transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-30"
         >
           Zarezerwuj termin
@@ -423,13 +460,50 @@ export default function BookingCalendar({ now }: { now: number }) {
       <BookingPanel
         open={panelOpen}
         range={range}
-        onClose={() => setPanelOpen(false)}
+        onClose={closePanel}
+        onBooked={() => {
+          // Show the new booking as busy; the panel keeps its thank-you.
+          clearRange();
+          setBooked(true);
+          setAttempt((n) => n + 1);
+        }}
       />
     </section>
   );
 }
 
 const DAY_MINUTES = BOOKING_RULES.openUntil - BOOKING_RULES.openFrom;
+
+/**
+ * A saved Rental Time as a settled selection, or null if it no longer fits
+ * the grid: a day outside the bookable dates, or hours off the cells.
+ * Busy Time is checked later, like for any selection.
+ */
+function rangeToSelection(
+  range: Interval,
+  firstDate: string,
+  lastDate: string,
+): Selection | null {
+  const date = warsawDate(range.start);
+  if (date < firstDate || date > lastDate) return null;
+  if (warsawDate(range.end - 1) !== date) return null;
+  const slotAt = (ms: number) =>
+    (warsawMinutes(ms) - BOOKING_RULES.openFrom) / BOOKING_RULES.stepMinutes;
+  const anchor = { date, slot: slotAt(range.start) };
+  const current = { date, slot: slotAt(range.end) - 1 };
+  if (
+    !Number.isInteger(anchor.slot) ||
+    !Number.isInteger(current.slot) ||
+    anchor.slot < 0 ||
+    current.slot >= SLOTS_PER_DAY
+  ) {
+    return null;
+  }
+  const rebuilt = selectionToRange(anchor, current);
+  return rebuilt.start === range.start && rebuilt.end === range.end
+    ? { anchor, current, phase: "done" }
+    : null;
+}
 
 /** Busy Time within the opening hours of `date`. */
 function dayBusyTime(date: string, busy: Interval[]): Interval[] {

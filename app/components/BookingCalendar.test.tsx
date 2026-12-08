@@ -1,6 +1,8 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { saveRange } from "../lib/bookingDraft";
+import { warsawInstant } from "../lib/warsawTime";
 import BookingCalendar from "./BookingCalendar";
 
 // środa 13.01.2027, 10:00 w Warszawie → rezerwacje od czwartku 14.01
@@ -34,6 +36,8 @@ const position = (tile: HTMLElement) =>
 const reserveButton = () =>
   screen.getByRole("button", { name: "Zarezerwuj termin" });
 const HINT = "Kliknij godzinę zakończenia, żeby wydłużyć wynajem.";
+const HINT_EMPTY =
+  "Zaznacz wolny czas: przeciągnij po kalendarzu albo wybierz początek i koniec.";
 
 async function renderLoaded(now = NOW) {
   const user = userEvent.setup();
@@ -43,6 +47,7 @@ async function renderLoaded(now = NOW) {
 }
 
 beforeEach(() => {
+  localStorage.clear();
   fetchMock = vi.fn(() => ok(BUSY));
   vi.stubGlobal("fetch", fetchMock);
 });
@@ -313,6 +318,133 @@ describe("BookingCalendar", () => {
     expect(
       screen.getByRole("dialog", { name: "Rezerwacja terminu" }),
     ).toHaveTextContent("pt 15.01, 10:00–13:00 (3 h)");
+  });
+
+  it("panel zawiera formularz, a „Zmień termin” zamyka go bez utraty wpisanych danych", async () => {
+    localStorage.clear();
+    const user = await renderLoaded();
+    await user.click(cell("pt 15.01, 10:00–10:15, wolne"));
+    await user.click(reserveButton());
+    await user.type(screen.getByLabelText("Imię"), "Anna");
+
+    await user.click(screen.getByRole("button", { name: "Zmień termin" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await user.click(cell("pt 15.01, 12:00–12:15, wolne"));
+    await user.click(reserveButton());
+    expect(screen.getByLabelText("Imię")).toHaveValue("Anna");
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "pt 15.01, 12:00–13:00 (1 h)",
+    );
+  });
+
+  it("po wysłaniu rezerwacji odświeża zajętość, a zamknięcie panelu czyści zaznaczenie", async () => {
+    localStorage.clear();
+    fetchMock.mockImplementation((url: string) =>
+      url === "/api/rezerwacja"
+        ? ok({ success: true, emailSent: true })
+        : ok(BUSY),
+    );
+    const user = await renderLoaded();
+    await user.click(cell("pt 15.01, 10:00–10:15, wolne"));
+    await user.click(reserveButton());
+
+    await user.type(screen.getByLabelText("Imię"), "Anna");
+    await user.type(screen.getByLabelText("E-mail"), "anna@example.com");
+    await user.type(screen.getByLabelText("Telefon"), "535520745");
+    await user.click(screen.getByRole("checkbox", { name: /Akceptuję/ }));
+    await user.click(screen.getByRole("button", { name: "Wyślij rezerwację" }));
+    await screen.findByText(/Zgłoszenie zostało przyjęte/);
+
+    const availabilityCalls = () =>
+      fetchMock.mock.calls.filter(([url]) =>
+        String(url).startsWith("/api/dostepnosc"),
+      ).length;
+    await waitFor(() => expect(availabilityCalls()).toBe(2));
+
+    await user.click(screen.getByRole("button", { name: "Zamknij" }));
+    expect(screen.getByText(HINT_EMPTY)).toBeInTheDocument();
+    expect(reserveButton()).toBeDisabled();
+  });
+
+  it("pamięta wybrany termin po powrocie na stronę", async () => {
+    const user = await renderLoaded();
+    await user.click(cell("pt 15.01, 10:00–10:15, wolne"));
+    await user.click(cell("pt 15.01, 11:00–11:15, wolne"));
+    cleanup();
+
+    await renderLoaded();
+
+    expect(screen.getByText("pt 15.01, 10:00–12:00 (2 h)")).toBeInTheDocument();
+    expect(screen.getAllByTestId("selection-tile")).toHaveLength(1);
+    expect(reserveButton()).toBeEnabled();
+  });
+
+  it("przywraca termin z innego tygodnia razem z tym tygodniem", async () => {
+    saveRange(
+      {
+        start: warsawInstant("2027-01-20", 9 * 60),
+        end: warsawInstant("2027-01-20", 11 * 60),
+      },
+      NOW,
+    );
+
+    render(<BookingCalendar now={NOW} />);
+
+    await screen.findByText("śr 20.01, 9:00–11:00 (2 h)");
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenLastCalledWith(
+        "/api/dostepnosc?od=2027-01-18&do=2027-01-24",
+        expect.anything(),
+      ),
+    );
+  });
+
+  it("pomija zapamiętany termin, którego nie da się już zarezerwować", async () => {
+    saveRange(
+      {
+        start: warsawInstant("2027-01-13", 18 * 60),
+        end: warsawInstant("2027-01-13", 19 * 60),
+      },
+      NOW,
+    );
+
+    await renderLoaded();
+
+    expect(screen.getByText(HINT_EMPTY)).toBeInTheDocument();
+    expect(screen.queryByTestId("selection-tile")).not.toBeInTheDocument();
+  });
+
+  it("zmiana tygodnia nie gubi zaznaczenia", async () => {
+    const user = await renderLoaded();
+    await user.click(cell("pt 15.01, 10:00–10:15, wolne"));
+
+    await user.click(screen.getByRole("button", { name: "Następny tydzień" }));
+    await user.click(screen.getByRole("button", { name: "Poprzedni tydzień" }));
+    await screen.findAllByRole("button", { name: /, wolne$/ });
+
+    expect(screen.getByText("pt 15.01, 10:00–11:00 (1 h)")).toBeInTheDocument();
+  });
+
+  it("po wysłaniu rezerwacji zapomina zapamiętany termin", async () => {
+    fetchMock.mockImplementation((url: string) =>
+      url === "/api/rezerwacja"
+        ? ok({ success: true, emailSent: true })
+        : ok(BUSY),
+    );
+    const user = await renderLoaded();
+    await user.click(cell("pt 15.01, 10:00–10:15, wolne"));
+    expect(localStorage.getItem("labb-booking-range")).not.toBeNull();
+    await user.click(reserveButton());
+
+    await user.type(screen.getByLabelText("Imię"), "Anna");
+    await user.type(screen.getByLabelText("E-mail"), "anna@example.com");
+    await user.type(screen.getByLabelText("Telefon"), "535520745");
+    await user.click(screen.getByRole("checkbox", { name: /Akceptuję/ }));
+    await user.click(screen.getByRole("button", { name: "Wyślij rezerwację" }));
+    await screen.findByText(/Zgłoszenie zostało przyjęte/);
+
+    expect(localStorage.getItem("labb-booking-range")).toBeNull();
   });
 
   it("nie pozwala cofnąć się przed bieżący tydzień, a dalej pobiera kolejny", async () => {

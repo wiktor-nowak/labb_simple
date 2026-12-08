@@ -15,7 +15,24 @@ export function clearBusyTimeCache() {
   cache.clear();
 }
 
-/** Busy Time touching the days `from`…`to` (inclusive, "YYYY-MM-DD"). */
+/**
+ * Busy Time touching the days `from`…`to` (inclusive, "YYYY-MM-DD"), read
+ * straight from Google: for checking a booking just before saving it.
+ */
+export async function fetchBusyTime(
+  from: string,
+  to: string,
+): Promise<Interval[]> {
+  // Events just outside the days still reach into them with their Buffer.
+  const buffer = BOOKING_RULES.bufferMinutes * 60_000;
+  const events = await listEvents(
+    warsawInstant(from, 0) - buffer,
+    warsawInstant(addDays(to, 1), 0) + buffer,
+  );
+  return toBusyIntervals(events);
+}
+
+/** Like `fetchBusyTime`, but answered from memory for up to a minute. */
 export async function getBusyTime(
   from: string,
   to: string,
@@ -25,13 +42,7 @@ export async function getBusyTime(
   const hit = cache.get(key);
   if (hit && hit.expires > now) return hit.busy;
 
-  // Events just outside the days still reach into them with their Buffer.
-  const buffer = BOOKING_RULES.bufferMinutes * 60_000;
-  const events = await listEvents(
-    warsawInstant(from, 0) - buffer,
-    warsawInstant(addDays(to, 1), 0) + buffer,
-  );
-  const busy = toBusyIntervals(events);
+  const busy = await fetchBusyTime(from, to);
 
   for (const [k, v] of cache) if (v.expires <= now) cache.delete(k);
   cache.set(key, { expires: now + TTL_MS, busy });

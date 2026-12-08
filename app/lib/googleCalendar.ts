@@ -1,7 +1,7 @@
 /*
  * Thin adapter over the Google Calendar REST API for the Booking Calendar
- * (ADR 0003). Server-only. Stage A needs only reading; creating, changing
- * and deleting events arrive with the booking form and the approval links.
+ * (ADR 0003). Server-only. Changing and deleting events arrive with the
+ * approval links.
  */
 
 import type { CalendarEvent } from "./availability";
@@ -29,6 +29,10 @@ async function authHeader() {
   return { Authorization: `Bearer ${token}` };
 }
 
+function eventsUrl(calendarId: string) {
+  return new URL(`${API}/calendars/${encodeURIComponent(calendarId)}/events`);
+}
+
 type EventsPage = { items?: CalendarEvent[]; nextPageToken?: string };
 
 /**
@@ -46,9 +50,7 @@ export async function listEvents(
   let pageToken: string | undefined;
 
   do {
-    const url = new URL(
-      `${API}/calendars/${encodeURIComponent(calendarId)}/events`,
-    );
+    const url = eventsUrl(calendarId);
     url.searchParams.set("singleEvents", "true");
     url.searchParams.set("timeMin", new Date(from).toISOString());
     url.searchParams.set("timeMax", new Date(to).toISOString());
@@ -75,4 +77,28 @@ export async function listEvents(
   } while (pageToken);
 
   return events;
+}
+
+/** Creates an event in the Booking Calendar; returns its id and web link. */
+export async function createEvent(
+  event: object,
+): Promise<{ id: string; htmlLink?: string }> {
+  const { calendarId } = getGoogleCalendarEnv();
+  const response = await fetch(eventsUrl(calendarId).toString(), {
+    method: "POST",
+    headers: { ...(await authHeader()), "Content-Type": "application/json" },
+    body: JSON.stringify(event),
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    throw new GoogleCalendarError(
+      `Google Calendar odpowiedział ${response.status} przy tworzeniu wydarzenia`,
+      response.status,
+    );
+  }
+  const { id, htmlLink } = (await response.json()) as {
+    id: string;
+    htmlLink?: string;
+  };
+  return { id, htmlLink };
 }

@@ -8,11 +8,11 @@ function mobileMenuToggle() {
 }
 
 describe("Header", () => {
-  it("przycisk Zarezerwuj prowadzi do formularza wynajmu", () => {
+  it("przycisk Zarezerwuj prowadzi do kalendarza rezerwacji", () => {
     render(<Header />);
     expect(screen.getByRole("link", { name: "Zarezerwuj" })).toHaveAttribute(
       "href",
-      "/wynajem",
+      "/kalendarz",
     );
   });
 

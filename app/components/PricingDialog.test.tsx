@@ -23,6 +23,14 @@ describe("PricingDialog", () => {
     }
   });
 
+  it("przycisk Zarezerwuj prowadzi do kalendarza rezerwacji", () => {
+    render(<PricingDialog open onClose={() => {}} />);
+    expect(screen.getByRole("link", { name: "Zarezerwuj" })).toHaveAttribute(
+      "href",
+      "/kalendarz",
+    );
+  });
+
   it("blokuje przewijanie strony i przywraca je po zamknięciu", () => {
     document.body.style.overflow = "auto";
     const { rerender } = render(<PricingDialog open onClose={() => {}} />);

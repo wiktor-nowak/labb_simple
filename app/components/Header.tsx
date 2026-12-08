@@ -72,7 +72,7 @@ export default function Header() {
           </button>
 
           <Link
-            href="/wynajem"
+            href="/kalendarz"
             className="inline-flex items-center rounded-[7px] bg-signal px-5 py-2.5 font-mono text-xs font-bold tracking-[0.2em] text-signal-ink uppercase transition-opacity hover:opacity-90"
           >
             Zarezerwuj

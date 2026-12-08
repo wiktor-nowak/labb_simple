@@ -8,8 +8,6 @@ export const metadata: Metadata = {
   description:
     "Sprawdź wolne terminy LABB Studio i zarezerwuj czas w studiu w Bielsku-Białej.",
   alternates: { canonical: "/kalendarz" },
-  // Hidden until the booking form is ready (see docs/backlog/kalendarz-rezerwacji.md).
-  robots: { index: false, follow: false },
 };
 
 // Each visit needs the current time: past hours can't be booked.
