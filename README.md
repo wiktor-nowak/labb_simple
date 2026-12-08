@@ -37,6 +37,10 @@ Pełna lista z opisami jest w [`.env.example`](.env.example):
 
 - `IMAGEKIT_PRIVATE_KEY`, `IMAGEKIT_URL_ENDPOINT`: zdjęcia z ImageKit
 - `GMAIL_USER`, `GMAIL_APP_PASSWORD`: wysyłka formularza rezerwacji (`app/api/wynajem`)
+- `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `GOOGLE_CALENDAR_ID`: kalendarz rezerwacji w Google Calendar ([instrukcja konfiguracji](docs/google-calendar-setup.md))
+- `BOOKING_SECRET`, `SITE_URL`: podpisane linki zatwierdzania rezerwacji w mailach
+
+Zmienne kalendarza są czytane dopiero przy pierwszym użyciu, więc reszta strony buduje się i działa bez nich.
 
 ## Struktura
 

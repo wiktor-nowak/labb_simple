@@ -59,12 +59,14 @@ SITE_URL=                       # np. https://labbstudio.pl, do budowania linkó
 
 ## Etap 0: przygotowanie
 
+**Status: zrobiony (2026-12-07).**
+
 - [x] Vitest w projekcie (zrobione razem z konfiguracją narzędzi).
-- [ ] Zależność `google-auth-library` (token OAuth konta serwisowego). Wywołania REST Calendar API przez `fetch`, bez ciężkiego `googleapis`.
-- [ ] Nowe zmienne w `.env.example` i README. Walidacja env przy pierwszym użyciu z czytelnym błędem.
-- [ ] Instrukcja konfiguracji Google: `docs/google-calendar-setup.md`.
-- [ ] ADR 0002: Google jako źródło prawdy bez własnej bazy; konto serwisowe; status „oczekuje” = `tentative` + `extendedProperties`; zatwierdzanie przez podpisany link + POST.
-- [ ] `GLOSSARY.md`: **Rezerwacja**, **Bufor**, **Rezerwacja oczekująca**, **Rezerwacja zatwierdzona**, **Zajęty przedział**.
+- [x] Zależność `google-auth-library`; `app/lib/googleAuth.ts`: `getCalendarAuth()` (jeden klient `JWT` na proces, zakres `calendar.events`).
+- [x] Nowe zmienne w `.env.example` i README; `app/lib/bookingEnv.ts`: `getGoogleCalendarEnv()`, `getBookingSecret()`, `getSiteUrl()` z czytelnymi błędami, czytane leniwie.
+- [x] Instrukcja konfiguracji Google: [`docs/google-calendar-setup.md`](../google-calendar-setup.md).
+- [x] [ADR 0003](../adr/0003-kalendarz-google-zrodlem-prawdy.md) (numer 0002 zajęło wdrożenie narzędzi jakości).
+- [x] `GLOSSARY.md`, sekcja *Booking*: Booking Calendar, Booking, Pending Booking, Approved Booking, Buffer, Busy Time. Słownik jest po angielsku, polskie odpowiedniki są w nawiasach.
 
 ## Etap A: kalendarz dostępności `/kalendarz`
 

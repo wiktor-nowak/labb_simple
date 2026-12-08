@@ -33,3 +33,29 @@ _Avoid_: Small map, map image
 **Location Map**:
 The interactive Google map showing where the studio is. It shows the place, not the route to the door.
 _Avoid_: Big map
+
+## Booking
+
+**Booking Calendar**:
+The dedicated Google calendar of studio time. It is the only record of Bookings: whatever is in it blocks the studio, and whatever is deleted from it frees the time.
+_Avoid_: Schedule, database
+
+**Booking**:
+One rental of the studio for a continuous time on one day, kept as one event in the Booking Calendar. Its time is the Rental Time only, without the Buffer.
+_Avoid_: Reservation, appointment, event (when meaning the rental itself)
+
+**Pending Booking**:
+A Booking a visitor requested through the site and the studio has not yet approved (*oczekuje na zatwierdzenie*). It already blocks its time.
+_Avoid_: Request, draft, tentative booking
+
+**Approved Booking**:
+A Booking the studio has confirmed (*zatwierdzona*). Rejecting a Pending Booking deletes it instead.
+_Avoid_: Confirmed reservation, final booking
+
+**Buffer**:
+The hour before and the hour after every event in the Booking Calendar, kept free for setting up and cleaning. Two Bookings may share one Buffer hour.
+_Avoid_: Margin, gap, padding
+
+**Busy Time**:
+What a visitor sees as taken: every event in the Booking Calendar together with its Buffer, merged, with no details about who or why.
+_Avoid_: Occupied slots, blocked hours
