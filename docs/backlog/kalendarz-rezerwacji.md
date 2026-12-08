@@ -1,6 +1,6 @@
 # Feature: kalendarz rezerwacji zsynchronizowany z Google Calendar
 
-Status: **zaplanowany, nie rozpoczęty.** Realizacja etapami 0 → A → B → C. Po każdym etapie przerwa na akceptację użytkownika i osobny commit. Każdy etap przechodzi przez `/feature` (TDD + verifier).
+Status: **w realizacji: etapy 0 i A zrobione.** Realizacja etapami 0 → A → B → C. Po każdym etapie przerwa na akceptację użytkownika i osobny commit. Każdy etap przechodzi przez `/feature` (TDD + verifier).
 
 ## Cel
 
@@ -13,28 +13,32 @@ Klient widzi na stronie, kiedy studio jest zajęte (bez szczegółów), zaznacza
 | Oczekująca rezerwacja | **Blokuje termin** na stronie, tak jak zatwierdzona |
 | Bufor | **1 h przed i 1 h po** każdym wydarzeniu, także dodanym ręcznie w Google |
 | Sąsiednie rezerwacje | **Mogą współdzielić godzinę buforu**: A 14–17 i B 18–20 są OK (17–18 to wspólny bufor) |
-| Godziny otwarcia | **8:00–23:00** (rezerwacja musi się zmieścić w tych godzinach; bufor może z nich wychodzić) |
-| Krok wyboru | **30 min** |
+| Godziny otwarcia (zmiana 2026-12-08) | **8:00–22:00** (rezerwacja musi się zmieścić w tych godzinach; bufor może z nich wychodzić) |
+| Krok wyboru (zmiana 2026-12-08) | Początek **co 15 min**, czas trwania **w pełnych godzinach** (np. 16:45–18:45) |
 | Minimalny czas wynajmu | **1 h** |
 | Horyzont | **do 3 miesięcy** w przód od dziś |
+| Wyprzedzenie (2026-12-08) | Rezerwacja **najwcześniej na jutro** |
 | Maile do klienta | **Tak**: potwierdzenie przyjęcia zgłoszenia, a potem mail o zatwierdzeniu albo odrzuceniu |
 | Odrzucenie | **Usunięcie** wydarzenia z Google |
 | Kalendarz | **Osobny, dedykowany** kalendarz na prywatnym koncie Google (nie Workspace) |
 | Skrzynka | Jest osobny adres mailowy do systemu. *Do potwierdzenia przy etapie B: czy to obecny `GMAIL_USER`, czy nowe dane SMTP* |
 | Panel admina | **Nie** (na razie). Zarządzanie przez podpisane linki w mailu |
-| Obecny `/wynajem` | **Bez zmian.** Nowy formularz na nowej podstronie |
+| Obecny `/wynajem` | **Bez zmian.** Nowy formularz w panelu na `/kalendarz` |
+| Formularz rezerwacji (2026-12-08) | **Panel wysuwany z prawej** na `/kalendarz` zamiast osobnej strony `/rezerwacja` |
+| Przycisk `ZAREZERWUJ` w headerze (2026-12-08) | Docelowo prowadzi do `/kalendarz`; przełączamy po etapie B |
+| Czas na stronie (2026-12-08) | Zawsze polski, bez dopisku „czas polski”; bez biblioteki dat ([ADR 0004](../adr/0004-czas-i-cache-dostepnosci.md)) |
 
 ### Reguła zajętości (wspólna dla widoku i walidacji)
 
 - Zajęty przedział = każde wydarzenie z kalendarza rozszerzone o ±1 h, a nakładające się lub stykające przedziały są scalane.
 - Nowy zakres `[start, end)` jest dopuszczalny, gdy:
   - **nie przecina** żadnego zajętego przedziału (styk krawędzi to nie kolizja);
-  - mieści się w 8:00–23:00 jednego dnia;
-  - trwa ≥ 1 h, a granice leżą na siatce 30 min;
-  - zaczyna się w przyszłości i ≤ 3 miesiące od dziś.
+  - mieści się w 8:00–22:00 jednego dnia;
+  - trwa pełne godziny (≥ 1 h), a początek leży na siatce 15 min;
+  - wypada najwcześniej jutro i najpóźniej 3 miesiące od dziś.
 - Te same warunki sprawdza UI (podczas zaznaczania) i serwer (przy wysyłce, bo dane mogły się zmienić).
-- Uwzględniamy wydarzenia o statusie `confirmed` i `tentative`. **Pomijamy** `cancelled` i wydarzenia z „Pokaż jako: dostępny” (`transparency: transparent`). To pozwala wpisać w kalendarz notatkę, która niczego nie blokuje.
-- Wydarzenie całodniowe blokuje cały dzień.
+- Uwzględniamy wydarzenia o statusie `confirmed` i `tentative`. **Pomijamy** `cancelled` i wydarzenia z „Pokaż jako: dostępny” (`transparency: transparent`). To pozwala wpisać w kalendarz notatkę z godzinami, która niczego nie blokuje.
+- Wydarzenie całodniowe blokuje cały dzień **zawsze**, także z „Pokaż jako: dostępny”, bo Google tak je zapisuje domyślnie (zmiana 2026-12-08).
 - Wszystkie obliczenia w strefie **`Europe/Warsaw`**, niezależnie od strefy serwera (VPS = UTC) i przeglądarki.
 
 ## Konfiguracja Google (jednorazowo, robi użytkownik; instrukcja krok po kroku do przygotowania w etapie 0)
@@ -70,17 +74,29 @@ SITE_URL=                       # np. https://labbstudio.pl, do budowania linkó
 
 ## Etap A: kalendarz dostępności `/kalendarz`
 
+**Status: zrobiony (2026-12-08).** Różnice względem planu poniżej:
+
+- czas: `app/lib/warsawTime.ts` (Intl, bez biblioteki), testy dni zmiany czasu są tam i w `availability.test.ts`;
+- adapter ma na razie tylko `listEvents` (pobiera wyłącznie pola `status, transparency, start, end`); `createEvent`/`patchEvent`/`deleteEvent`/`getEvent` dochodzą w etapach B i C;
+- cache 60 s w pamięci procesu (`app/lib/busyTime.ts`, `clearBusyTimeCache()`) zamiast `unstable_cache` z tagiem ([ADR 0004](../adr/0004-czas-i-cache-dostepnosci.md));
+- `GET /api/dostepnosc` przyjmuje dni od poniedziałku bieżącego tygodnia do niedzieli tygodnia z ostatnim dniem horyzontu, maks. 42 dni;
+- przycisk `ZAREZERWUJ TERMIN` otwiera `BookingPanel` (wysuwany z prawej, na razie tylko z wybranym terminem) zamiast prowadzić do `/rezerwacja`;
+- `/kalendarz` ma `noindex` i nie ma go w menu ani w sitemapie do końca etapu B.
+- poprawki po testach użytkownika (2026-12-08): siatka co 15 min, zaznaczenie zaokrąglane do pełnych godzin (jedno kliknięcie = 1 h, drugie wydłuża), rezerwacje od jutra, wydarzenia całodniowe zawsze blokują, jaśniejszy kolor zajętych i minionych pól. Zaznaczenie i zajęty czas rysowane jako kafelki nad siatką, dni niedostępne jako tło kolumny. Godziny skrócone do 8:00–22:00; kafelki zajętości przycinane do tych godzin.
+
+Plan pierwotny:
+
 1. **`app/lib/availability.ts`**: czysta logika, bez I/O:
    - `toBusyIntervals(events, bufferMinutes)`: filtrowanie (statusy, transparency), bufor, wydarzenia całodniowe, scalanie;
    - `validateRange(range, busy, now)`: zwraca listę błędów (kolizja, poza godzinami, < 1 h, poza siatką, przeszłość, > 3 mies.);
    - pomocnicze funkcje strefy `Europe/Warsaw` (np. przez `Intl.DateTimeFormat`, bez ciężkiej biblioteki dat; jeśli okaże się nieczytelne, rozważyć `date-fns-tz` i zapisać to w ADR).
-   - **Testy:** 14–17 daje 13–18; scalanie nakładających się i stykających; A 14–17 + B 18–20 jest dopuszczalne (wspólny bufor); B 17:30–19 to kolizja; całodniowe; pominięcie `cancelled` i `transparent`; styk krawędzi to brak kolizji; granice 8:00 i 23:00; 30 min odrzucone, 60 min OK; 10:15 poza siatką; przeszłość; +3 mies. + 1 dzień odrzucone; **dni zmiany czasu** (ostatnia niedziela marca i października).
+   - **Testy:** 14–17 daje 13–18; scalanie nakładających się i stykających; A 14–17 + B 18–20 jest dopuszczalne (wspólny bufor); B 17:30–19 to kolizja; całodniowe; pominięcie `cancelled` i `transparent`; styk krawędzi to brak kolizji; granice 8:00 i 22:00 (pierwotnie 23:00); 30 min odrzucone, 60 min OK; 10:15 poza siatką; przeszłość; +3 mies. + 1 dzień odrzucone; **dni zmiany czasu** (ostatnia niedziela marca i października).
 2. **`app/lib/googleCalendar.ts`**: cienki adapter: `listEvents(from, to)`, `createEvent`, `patchEvent`, `deleteEvent`, `getEvent`. Token z `google-auth-library`. Wydarzenia zawsze z `singleEvents=true` (rozwinięte cykliczne).
    - **Testy** (z zamockowanym `fetch`): poprawne URL/parametry, mapowanie odpowiedzi, obsługa 404/410 przy usuniętym wydarzeniu.
 3. **`GET /api/dostepnosc?od=YYYY-MM-DD&do=YYYY-MM-DD`**: zwraca **wyłącznie** `{ busy: [{ start, end }] }` (ISO). Zakres maks. ok. 6 tygodni, w granicach horyzontu. Cache ok. 60 s (`revalidate` / `unstable_cache` z tagiem `availability`).
    - **Testy:** w odpowiedzi nie ma `summary`/`description`/`id`; zły lub zbyt szeroki zakres daje 400; błąd Google daje 502 z ogólnym komunikatem.
 4. **Strona `/kalendarz`** + komponent `BookingCalendar` (client):
-   - widok tygodnia (pon–nd), wiersze co 30 min od 8:00 do 23:00, nawigacja poprzedni/następny tydzień (w granicach horyzontu), na mobile widok jednego dnia z przełącznikiem;
+   - widok tygodnia (pon–nd), wiersze co 15 min od 8:00 do 22:00 (pierwotnie 30 min, do 23:00), nawigacja poprzedni/następny tydzień (w granicach horyzontu), na mobile widok jednego dnia z przełącznikiem;
    - zajęte bloki: `surface` + kreskowanie/halftone, etykieta mono „ZAJĘTE”. **Bez zieleni** (zieleń tylko dla akcji);
    - zaznaczenie: przeciąganie myszą (desktop/tablet); na dotyku **tap początek → tap koniec**. Zaznaczenie w kolorze `signal`, z podsumowaniem „pt 12.12, 14:00–17:00 (3 h)”;
    - niedozwolone zaznaczenie pokazuje komunikat z `validateRange`, a przycisk jest nieaktywny;
@@ -89,11 +105,11 @@ SITE_URL=                       # np. https://labbstudio.pl, do budowania linkó
    - nawigacja: link w Header i sitemap. *Do decyzji przy etapie A: czy przycisk `ZAREZERWUJ` w headerze ma od razu kierować do `/kalendarz`.*
    - **Testy:** czysta funkcja `selectionToRange(anchorCell, currentCell)` (odwrotny kierunek, zaokrąglanie do siatki) + test komponentu: kliknięcie zajętej komórki nie zaznacza, poprawne zaznaczenie aktywuje przycisk z właściwym href.
 
-## Etap B: formularz `/rezerwacja` i wydarzenie oczekujące
+## Etap B: formularz w panelu i wydarzenie oczekujące
 
-5. **Strona `/rezerwacja`**: nowy `RezerwacjaForm` (wzorowany na `WynajemForm`, wspólna walidacja z `app/lib/wynajem.ts`):
-   - termin z query, pokazany tylko do odczytu, z linkiem „zmień termin” (powrót do `/kalendarz` na tym tygodniu);
-   - brak lub niepoprawny termin w URL: komunikat i link do kalendarza;
+5. **Formularz w `BookingPanel`** (zamiast strony `/rezerwacja`, decyzja 2026-12-08): nowy `RezerwacjaForm` (wzorowany na `WynajemForm`, wspólna walidacja z `app/lib/wynajem.ts`):
+   - termin z zaznaczenia w kalendarzu, pokazany tylko do odczytu; „zmień termin” zamyka panel;
+   - po wysłaniu: podziękowanie w panelu i odświeżenie zajętości kalendarza;
    - honeypot (ukryte pole) przeciw botom.
 6. **`POST /api/rezerwacja`**:
    1. walidacja danych (jak `/api/wynajem`) i `validateRange` na **świeżych** danych z Google (bez cache);
@@ -105,9 +121,10 @@ SITE_URL=                       # np. https://labbstudio.pl, do budowania linkó
       - czas wydarzenia = **czas wynajmu bez buforu** (bufor dolicza aplikacja);
    4. mail do studia: dane jak w `/api/wynajem` + termin + przyciski **ZATWIERDŹ** / **ODRZUĆ** (HTML + wersja tekstowa);
    5. mail do klienta: „Otrzymaliśmy zgłoszenie, czeka na potwierdzenie” + podsumowanie terminu;
-   6. `revalidateTag("availability")`;
+   6. `clearBusyTimeCache()`;
    7. Jeśli mail się nie wyśle, wydarzenie zostaje, błąd trafia do logów, a klient dostaje sukces z dopiskiem. Jeśli nie powstanie wydarzenie, maili nie wysyłamy, klient dostaje 500.
    - Prosty limit zgłoszeń z jednego IP (w pamięci, np. 5/h): ochrona kalendarza przed spamem.
+   - Na koniec etapu: link do `/kalendarz` w Header (przycisk `ZAREZERWUJ`) i w sitemapie, zdjęcie `noindex`.
    - **Testy:** `buildPendingEvent(payload, range)` (tytuł, opis, extendedProperties, czasy w strefie Warszawy); 400 przy złych danych lub zakresie; 409 przy kolizji; honeypot wypełniony daje udawany sukces bez wydarzenia; kolejność efektów (bez wydarzenia nie ma maili).
 
 ## Etap C: zatwierdzanie i odrzucanie z maila

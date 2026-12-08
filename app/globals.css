@@ -39,6 +39,17 @@
   --breakpoint-desktop: 1200px;
 }
 
+/* Side panel sliding in from the right (BookingPanel). */
+@theme {
+  --animate-panel-in: panel-in 0.3s ease-out;
+
+  @keyframes panel-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+}
+
 body {
   background: var(--color-ink);
   color: var(--color-paper);

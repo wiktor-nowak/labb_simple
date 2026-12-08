@@ -41,7 +41,7 @@ The dedicated Google calendar of studio time. It is the only record of Bookings:
 _Avoid_: Schedule, database
 
 **Booking**:
-One rental of the studio for a continuous time on one day, kept as one event in the Booking Calendar. Its time is the Rental Time only, without the Buffer.
+One rental of the studio for a continuous time on one day, kept as one event in the Booking Calendar. Its time is the Rental Time only, without the Buffer: whole hours, starting on a quarter hour, from tomorrow on.
 _Avoid_: Reservation, appointment, event (when meaning the rental itself)
 
 **Pending Booking**:
@@ -57,5 +57,5 @@ The hour before and the hour after every event in the Booking Calendar, kept fre
 _Avoid_: Margin, gap, padding
 
 **Busy Time**:
-What a visitor sees as taken: every event in the Booking Calendar together with its Buffer, merged, with no details about who or why.
+What a visitor sees as taken: every event in the Booking Calendar together with its Buffer, merged, with no details about who or why. Timed events marked "available" are left out; all-day events always count.
 _Avoid_: Occupied slots, blocked hours
