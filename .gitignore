@@ -52,3 +52,6 @@ next-env.d.ts
 
 # Claude Code starter
 .claude/backup-*/
+
+# Playwright MCP output (snapshots, screenshots, console logs)
+/.playwright-mcp/
